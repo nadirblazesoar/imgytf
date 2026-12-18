@@ -1,0 +1,4 @@
+/* The open form's box: no box of its own, so a closed one adds no gap in the pane's grid. */
+.pf-ai-edit {
+  display: contents;
+}

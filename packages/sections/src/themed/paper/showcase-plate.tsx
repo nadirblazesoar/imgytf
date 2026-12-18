@@ -1,0 +1,41 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+'use client';
+import { plain } from '@portfolioforge/schema/marks';
+import { marks } from '../../hero/rich';
+import type { ShowcaseContent } from '../../showcase/schema';
+import { firstSentence, host } from './kit';
+import { outside } from './tier2-kit';
+
+/** Classified ads in narrow columns: the name in capitals, the meta line in italic, the first sentence, a link out. */
+export function ShowcasePlate({
+  items,
+  kinds,
+  newTab
+}: ShowcaseContent & { kinds: Record<ShowcaseContent['items'][number]['kind'], string>; newTab: string }) {
+  return (
+    <>
+      <ul className="pp-ads">
+        {items.map((demo, index) => (
+          <li key={index} data-pf-item={index} className="pp-ad">
+            <h3 className="pp-ad-name">
+              <bdi>{marks(demo.name)}</bdi>
+            </h3>
+            {/* The meta line names the kind already ("Demo app · image to text"); the kind alone only without one. */}
+            <p className="pp-ad-meta" dir="auto">
+              {demo.meta || kinds[demo.kind]}
+            </p>
+            {demo.description ? <p dir="auto">{marks(firstSentence(demo.description))}</p> : null}
+            <a href={demo.href} className="pp-more" {...outside(demo.href)}>
+              <span className="sr-only">{plain(demo.name)}: </span>
+              <bdi dir="ltr">{host(demo.href)}</bdi>
+              {outside(demo.href).target ? <span className="sr-only">{newTab}</span> : null}
+              <span className="pp-arrow" aria-hidden>
+                →
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

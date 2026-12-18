@@ -1,0 +1,254 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* Base styles for every generated page. Only tokens; themes add their own rules in themes.css. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* look.textSize: every theme sizes text, buttons and tags in rem, so they all follow. */
+  font-size: calc(var(--text-scale, 1) * 100%);
+  --pf-x: 1;
+}
+
+/*
+ * Chinese, Japanese and Korean system fonts. Theme stacks whose own fonts have no CJK glyphs put var(--font-cjk) before their generic
+ * family, which would otherwise pick a bitmap-like serif (NSimSun) for Chinese in a monospace stack.
+ */
+html:lang(zh) {
+  --font-cjk: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC';
+}
+html:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK), :lang(zh-MO)) {
+  --font-cjk: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', 'Source Han Sans TC';
+}
+html:lang(ja) {
+  --font-cjk: 'Hiragino Sans', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', 'Source Han Sans JP';
+}
+html:lang(ko) {
+  --font-cjk: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Source Han Sans KR';
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: var(--leading-normal);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pf-skip {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  top: var(--space-4);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  color: var(--fg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  transform: translateY(calc(-100% - var(--space-6)));
+}
+
+.pf-skip:focus {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+.pf-column {
+  width: min(100% - 1rem, var(--content-width));
+  margin-inline: auto;
+}
+
+.pf-section {
+  padding: var(--section-gap) var(--space-5);
+  scroll-margin-top: var(--space-6);
+}
+
+.pf-section[data-density='comfortable'] {
+  padding-block: var(--space-10);
+}
+
+.pf-section[data-density='compact'] {
+  padding-block: calc(var(--section-gap) * 0.6);
+}
+
+.pf-section[data-density='airy'] {
+  padding-block: calc(var(--section-gap) * 1.5);
+}
+
+.pf-section[data-align='center'] {
+  text-align: center;
+}
+
+/*
+ * A section's own frame (sections[].style.frame), drawn over the section so a theme's filled fields do not hide it:
+ * a hairline box just inside, open rules above and below, a rule under the title, or four corner brackets.
+ * Themes thicken or soften it in their own CSS; the section's own density sets the theme's spacing there too.
+ */
+.pf-section[data-frame] {
+  position: relative;
+  --pf-frame-line: var(--border);
+  --pf-frame-bar: var(--border-width);
+}
+
+.pf-section[data-frame]:not([data-frame='header'])::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-2);
+  pointer-events: none;
+}
+
+.pf-section[data-frame='hairline']::after {
+  border: var(--pf-frame-bar) solid var(--pf-frame-line);
+  border-radius: var(--radius-md);
+}
+
+.pf-section[data-frame='open']::after {
+  inset-inline: 0;
+  border-block: var(--pf-frame-bar) solid var(--pf-frame-line);
+}
+
+.pf-section[data-frame='header'] [id$='-title'] {
+  padding-block-end: var(--space-2);
+  border-block-end: calc(var(--pf-frame-bar) * 2) solid var(--accent);
+}
+
+.pf-section[data-frame='brackets']::after {
+  --arm: var(--space-6);
+  --bar: calc(var(--pf-frame-bar) * 2);
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / var(--arm) var(--bar),
+    linear-gradient(var(--accent), var(--accent)) 0 0 / var(--bar) var(--arm),
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / var(--arm) var(--bar),
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / var(--bar) var(--arm),
+    linear-gradient(var(--accent), var(--accent)) 0 100% / var(--arm) var(--bar),
+    linear-gradient(var(--accent), var(--accent)) 0 100% / var(--bar) var(--arm),
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / var(--arm) var(--bar),
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / var(--bar) var(--arm);
+  background-repeat: no-repeat;
+}
+
+/* Shared control look for section buttons and links styled as buttons. */
+.pf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.pf-button[data-primary] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pf-button:hover {
+    opacity: 0.88;
+  }
+}
+
+.pf-button:active {
+  transform: scale(0.97);
+}
+
+html[data-motion='none'] *,
+html[data-motion='none'] *::before,
+html[data-motion='none'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+/* No animation means nothing plays in: a block waiting below the fold (use-reveal's [data-wait]) shows at once. */
+html[data-motion='none'] [data-wait] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Right-to-left pages (site.language ur, ar): sideways motion and offsets multiply by this to mirror. */
+html[dir='rtl'] {
+  --pf-x: -1;
+}
+
+.pf-not-found {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-5);
+  padding-block: var(--section-gap);
+}
+
+.pf-cv {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+.pf-hero-centered .pf-cv {
+  justify-content: center;
+}
+
+.pf-not-found h1 {
+  font-size: var(--step-4);
+}

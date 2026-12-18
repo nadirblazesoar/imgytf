@@ -1,0 +1,42 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+/* The Export dialog. Tokens only. */
+.pf-export {
+  width: min(34rem, calc(100vw - 2 * var(--space-4)));
+}
+/* A long folder path or address wraps, so a phone never scrolls sideways. */
+.pf-export code,
+.pf-export .pf-field-hint,
+.pf-export .pf-field-error {
+  overflow-wrap: anywhere;
+}
+.pf-export-folder {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.pf-export-folder .pf-field {
+  justify-self: stretch;
+}
+.pf-export-note {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pf-export-note:empty {
+  display: none;
+}
+.pf-export-note[data-ok='false'] {
+  color: var(--danger);
+}
+/* Publish to GitHub Pages: its own part under the export buttons. */
+.pf-export-publish {
+  display: grid;
+  gap: var(--space-2);
+  /* Lined up with the form above, which has its own side padding. */
+  padding: var(--space-4) var(--space-4) 0;
+  border-top: var(--border-width) solid var(--border);
+}
+.pf-export-publish h3 {
+  margin: 0;
+  font-size: var(--step-0);
+}

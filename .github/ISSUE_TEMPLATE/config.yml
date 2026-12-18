@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+# GitHub needs full addresses here.
+contact_links:
+  - name: Question or help
+    url: https://github.com/Brxerq/portfolioforge/discussions
+    about: Ask how to do something, or show your portfolio.
+  - name: Security problem
+    url: https://github.com/Brxerq/portfolioforge/security/advisories/new
+    about: Do not open a public issue. Report it in private.

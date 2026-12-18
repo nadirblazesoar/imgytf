@@ -1,0 +1,19 @@
+pnpm-lock.yaml
+.next
+out
+dist
+coverage
+playwright-report
+test-results
+BUILD_PROMPT.md
+# The builder's default export folder (not packages/export)
+/export/
+# Written by serializeConfig; its exact bytes are part of the round-trip test.
+portfolio.config.json
+# Written by `pnpm gen:schema`; a test compares its exact bytes.
+portfolio.config.schema.json
+.claude/worktrees
+# Written by `pnpm gen:readme-games`: one line of recorded game data.
+packages/export/src/readme/games-data.ts
+# The maintainer's local promo video work (ignored in git, not in the repo)
+promo-video

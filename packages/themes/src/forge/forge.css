@@ -1,0 +1,2172 @@
+/*
+ * Midnight (id forge): a night desk. One clean column on a near-black ground, the name as a small lit pixel
+ * nameplate, raised bevelled controls like machined metal, mono for what is meta, and light (the accent) only where
+ * it means something: the current place, the start of each section, what is live. By day the same desk on cool paper.
+ * Every rule is scoped to html[data-theme='forge']. Colours come from the palette variables only (palettes.ts).
+ *
+ * Building blocks a layout may use (packages/sections/src/themed/forge/), each a class:
+ * - .forge-scene     the section's block (with data-slot="panel"), in the one column. Its ::before is the section's
+ *                    rule: a hairline with a lit dash at its start (look.style.card "lines").
+ * - .forge-heading   the two-tone heading (with data-slot="panel-title"; look.style.title): .forge-first soft,
+ *                    .forge-last full ink.
+ * - .forge-label     small mono text; .forge-title an item's name; .forge-body running text.
+ * - .forge-btn       the raised button (with .pf-btn); .forge-ghost a quieter raised link.
+ * - .forge-lamp      a small lit pixel.
+ * Motion plays only under html[data-motion='lively' | 'subtle'] and prefers-reduced-motion: no-preference.
+ */
+@import './tier2.css';
+
+/* Geist and Geist Pixel Square, self-hosted (OFL-1.1, see fonts/OFL.txt and docs/assets.md). JetBrains Mono comes from classic/fonts.ts. */
+@font-face {
+  font-family: 'Geist';
+  src: url('./fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Pixel Square';
+  src: url('./fonts/GeistPixel-Square.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+html[data-theme='forge'] {
+  --font-inter: 'Geist', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --font-pixel: 'Geist Pixel Square', ui-monospace, var(--font-cjk, monospace), monospace;
+  --forge-mono: 'JetBrains Mono', ui-monospace, var(--font-cjk, monospace), monospace;
+  --forge-display: var(--font-pixel);
+  --forge-display-weight: 500;
+  /* The light and the sparks: the person's canvas colour (look.colors.canvas), else the accent. */
+  --forge-glow: var(--canvas-color, var(--colors-accent-400));
+  /* How strong the one light over the nameplate is (look.themeOptions.forge.spotlight). */
+  --forge-lamp: var(--foreground);
+  --forge-cone: 7%;
+  --forge-reach: 70%;
+  /* Space between sections (look.density). */
+  --forge-pad: 6.5rem;
+  /* The page margins and the one column (look.width: 40, 48, 64rem become 42, 50, 67rem). */
+  --forge-edge: clamp(1.25rem, 3.2vw, 2.5rem);
+  --forge-col: min(100% - 2 * var(--forge-edge), calc(var(--content-width, 48rem) * 1.045));
+  --forge-gap: clamp(1rem, 2.4vw, 1.5rem);
+  /* Hairlines, the soft text and the raised surface of controls, chips and tiles. */
+  --forge-line: color-mix(in oklab, var(--foreground) 15%, transparent);
+  --forge-dash: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --forge-tick: color-mix(in oklab, var(--foreground) 72%, transparent);
+  --forge-soft: color-mix(in oklab, var(--muted-foreground) 82%, var(--foreground));
+  --forge-raise: linear-gradient(
+    color-mix(in oklab, var(--foreground) 11%, var(--background)),
+    color-mix(in oklab, var(--foreground) 6%, var(--background))
+  );
+  --forge-raise-edge:
+    0 0 0 1px color-mix(in oklab, var(--background) 70%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--foreground) 16%, transparent), 0 1px 2px var(--background),
+    0 6px 14px color-mix(in oklab, var(--background) 92%, transparent);
+  --forge-bar: 3.75rem;
+  --forge-slot: 2.5rem;
+  --header-height: 0rem;
+}
+/* By day: cool paper, the raised parts white with a fine edge, the accent a step darker so it reads. */
+html[data-theme='forge']:not(.dark) {
+  --forge-glow: var(--canvas-color, var(--colors-accent-600));
+  --forge-lamp: var(--background);
+  --forge-cone: 80%;
+  --forge-raise: linear-gradient(var(--background), color-mix(in oklab, var(--foreground) 3%, var(--background)));
+  --forge-raise-edge:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent), inset 0 1px 0 var(--background),
+    0 1px 1px color-mix(in oklab, var(--foreground) 10%, transparent),
+    0 4px 10px color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+html[data-theme='forge'][data-density='comfortable'] {
+  --forge-pad: 5.5rem;
+}
+html[data-theme='forge'][data-density='compact'] {
+  --forge-pad: 3.75rem;
+}
+/* decor.frame rails: the full-height hatch runs through this theme's full-width type, and before the rails drew
+   in every theme it drew nothing here, so a saved rails keeps that look. Outline and brackets draw. */
+html[data-theme='forge'] .pf-frame-rails {
+  display: none;
+}
+/* A section's own frame (sections[].style.frame) sits around the one column, not the screen. */
+html[data-theme='forge'] [data-forge] .pf-section[data-frame]::after {
+  inset-inline: max(var(--space-2), (100% - var(--forge-col)) / 2 - 1.5rem);
+}
+/* A section's own spacing (sections[].style.density): the same steps inside that section. */
+html[data-theme='forge'] .pf-section[data-density='compact'] {
+  --forge-pad: 3.75rem;
+}
+html[data-theme='forge'] .pf-section[data-density='comfortable'] {
+  --forge-pad: 5.5rem;
+}
+html[data-theme='forge'] .pf-section[data-density='airy'] {
+  --forge-pad: 8rem;
+}
+html[data-theme='forge'][data-fonts='inter'] {
+  --font-inter: 'Inter', var(--font-cjk, system-ui), system-ui, sans-serif;
+}
+html[data-theme='forge'][data-fonts='grotesk'] {
+  --forge-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --forge-display-weight: 700;
+}
+/* look.themeOptions.forge.spotlight: soft (default), strong (brighter and narrower), off (no light). */
+html[data-theme='forge'][data-opt-spotlight='strong'] {
+  --forge-cone: 13%;
+  --forge-reach: 48%;
+}
+html[data-theme='forge']:not(.dark)[data-opt-spotlight='strong'] {
+  --forge-cone: 100%;
+}
+
+/* The ground. Its own background colour only: the shared look.style.background rules set the image. */
+html[data-theme='forge'] .forge-root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter);
+  font-size: var(--step-0);
+  line-height: 1.65;
+}
+/* The one light: a soft lift from the top over the nameplate. look.style.background "flat" turns it off too. */
+html[data-theme='forge'] .forge-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(90svh, 46rem);
+  pointer-events: none;
+  background: radial-gradient(
+    var(--forge-reach) 100% at 50% 0%,
+    color-mix(in oklab, var(--forge-lamp) var(--forge-cone), transparent),
+    transparent
+  );
+}
+html[data-theme='forge'][data-opt-spotlight='off'] .forge-stage,
+html[data-theme='forge'][data-background='flat'] .forge-stage {
+  display: none;
+}
+html[data-theme='forge'][data-background='wash'] {
+  --wash: transparent;
+}
+html[data-theme='forge'] .forge-main {
+  max-width: 100vw;
+  overflow-x: clip;
+  outline: none;
+}
+
+/* look.motion none: everything shows at once, with no scroll reveal (the shared rules fade in what waits below the fold). */
+html[data-theme='forge'][data-motion='none'] [data-classic] [data-wait] {
+  opacity: 1;
+}
+html[data-theme='forge'][data-motion='none'] [data-classic] [data-seen] {
+  animation: none;
+}
+
+/* Sections: one column, every part on its start edge. A section drawn by its kind's own variant still gets it. */
+html[data-theme='forge'] [data-forge] .pf-section {
+  position: relative;
+  scroll-margin-top: calc(var(--forge-bar) + 1rem);
+}
+html[data-theme='forge'] [data-forge] .pf-section > :not(.forge-scene) {
+  width: var(--forge-col);
+  margin-inline: auto;
+  padding-block: calc(var(--forge-pad) / 2);
+}
+html[data-theme='forge'] [data-forge] .forge-scene[data-slot='panel'] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  row-gap: 1.75rem;
+  width: var(--forge-col);
+  margin-inline: auto;
+  padding-block: calc(var(--forge-pad) / 2);
+  border-radius: 0;
+}
+html[data-theme='forge'] [data-forge] .forge-scene > * {
+  min-width: 0;
+}
+/* A section with no visible heading (socials, about, activity) follows the one before it closely. */
+html[data-theme='forge'] [data-forge] .forge-scene[data-slot='panel']:not(.forge-hero):not(:has(> .forge-heading)) {
+  padding-block: 1.25rem;
+}
+
+/*
+ * look.style.card on the section. lines (the first, Midnight's own) opens it with a rule: a hairline across the
+ * column with a short lit dash at its start. plain has none (the shared rule hides it); bordered, shadow and glass
+ * box the section (shared rules), with room inside.
+ */
+html[data-theme='forge'] [data-forge] .forge-scene[data-slot='panel']::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--forge-pad) / 2 - 1.75rem);
+  inset-inline: 0;
+  height: 0.75rem;
+  pointer-events: none;
+  background:
+    radial-gradient(3rem 0.375rem at 1.75rem 50%, color-mix(in oklab, var(--forge-glow) 45%, transparent), transparent),
+    linear-gradient(90deg, var(--forge-glow), var(--forge-glow) 1.5rem, transparent 3.5rem) 0 50% / 100% 2px no-repeat,
+    linear-gradient(var(--forge-line), var(--forge-line)) 0 50% / 100% 1px no-repeat;
+}
+html[data-theme='forge'][dir='rtl'] [data-forge] .forge-scene[data-slot='panel']::before {
+  background:
+    radial-gradient(
+      3rem 0.375rem at calc(100% - 1.75rem) 50%,
+      color-mix(in oklab, var(--forge-glow) 45%, transparent),
+      transparent
+    ),
+    linear-gradient(270deg, var(--forge-glow), var(--forge-glow) 1.5rem, transparent 3.5rem) 0 50% / 100% 2px no-repeat,
+    linear-gradient(var(--forge-line), var(--forge-line)) 0 50% / 100% 1px no-repeat;
+}
+html[data-theme='forge'] [data-forge] .forge-hero[data-slot='panel']::before,
+html[data-theme='forge'] [data-forge] .forge-scene:not(:has(> .forge-heading))::before {
+  content: none;
+}
+html[data-theme='forge'] [data-forge] .forge-scene[data-slot='panel']::after {
+  content: none;
+}
+html[data-theme='forge']:is([data-card='bordered'], [data-card='shadow'], [data-card='glass'])
+  [data-forge]
+  .forge-scene[data-slot='panel']:not(.forge-hero) {
+  margin-block: 1rem;
+  padding: calc(var(--forge-pad) / 3) clamp(1rem, 3vw, 2rem);
+}
+
+/* The heading: two tones in the text face, the last word in full ink. */
+html[data-theme='forge'] [data-forge] .forge-heading {
+  margin: 0;
+  font-family: var(--font-inter);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--foreground);
+}
+html[data-theme='forge'] [data-forge] .forge-heading[data-two] .forge-first {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+html[data-theme='forge'] [data-forge] .forge-heading a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* plain: one tone, all in ink. */
+html[data-theme='forge'][data-title='plain'] [data-forge] .forge-heading {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+html[data-theme='forge'][data-title='plain'] [data-forge] .forge-heading[data-two] .forge-first {
+  font-weight: inherit;
+  color: inherit;
+}
+html[data-theme='forge'][data-title='highlight'] [data-forge] .forge-heading .forge-first {
+  color: var(--link-color);
+}
+/* Arabic, Urdu, Persian, Hebrew and CJK text: no pixels or tracking (Geist Pixel is latin only). */
+html[data-theme='forge'] [data-forge] [data-script='other'],
+html[data-theme='forge']:is(
+    [lang|='ar'],
+    [lang|='ur'],
+    [lang|='fa'],
+    [lang|='he'],
+    [lang|='zh'],
+    [lang|='ja'],
+    [lang|='ko']
+  )
+  [data-forge]
+  :is(.forge-heading, .forge-label, .forge-num) {
+  font-family: var(--font-inter);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Text roles: an item's name, running text, small mono text. */
+html[data-theme='forge'] [data-forge] .forge-title {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+html[data-theme='forge'] [data-forge] .forge-title a {
+  color: inherit;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  html[data-theme='forge'] [data-forge] .forge-title a:hover {
+    color: var(--link-color);
+  }
+}
+html[data-theme='forge'] [data-forge] .forge-body {
+  margin: 0;
+  max-width: 66ch;
+  color: var(--forge-soft);
+}
+html[data-theme='forge'] .forge-label {
+  margin: 0;
+  font-family: var(--forge-mono);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  letter-spacing: 0;
+  color: var(--forge-soft);
+  font-variant-numeric: tabular-nums;
+}
+/* A small lit pixel: the availability, the current job. */
+html[data-theme='forge'] .forge-lamp {
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--forge-glow);
+  box-shadow: 0 0 0.5rem color-mix(in oklab, var(--forge-glow) 70%, transparent);
+}
+/* The availability is live: the contract's success colour. */
+html[data-theme='forge'] .forge-onair .forge-lamp {
+  background: var(--success);
+  box-shadow: 0 0 0.5rem color-mix(in oklab, var(--success) 70%, transparent);
+}
+
+/* The raised surface: controls, chips, tiles. */
+html[data-theme='forge'][data-button='classic'] [data-forge] .forge-btn,
+html[data-theme='forge'] [data-forge] :is(.forge-ghost, .forge-links a),
+html[data-theme='forge'] .forge-chip {
+  background: var(--forge-raise);
+  box-shadow: var(--forge-raise-edge);
+}
+
+/* Tags (look.style.tag "mono", Midnight's own): a small raised chip; the shared rules draw the rest. */
+html[data-theme='forge'][data-tag='mono'] [data-forge] [data-slot='tag'] {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--forge-raise);
+  box-shadow: var(--forge-raise-edge);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+html[data-theme='forge'] [data-forge] .forge-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The buttons: raised pills. The first (look.style.button "classic") in ink with a lit pixel; the second quieter. */
+html[data-theme='forge'] [data-forge] :is(.forge-btn, .forge-ctas .forge-ghost) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  overflow: hidden;
+  padding: 0.5rem 1.125rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+html[data-theme='forge'][data-button='classic'] [data-forge] .pf-btn,
+html[data-theme='forge'] [data-forge] .forge-ctas .forge-ghost {
+  border: 0;
+  color: var(--foreground);
+}
+html[data-theme='forge'][data-button='classic'] [data-forge] .pf-btn::before {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 999px;
+  background: var(--forge-glow);
+  box-shadow: 0 0 0.5rem color-mix(in oklab, var(--forge-glow) 70%, transparent);
+}
+html[data-theme='forge'] [data-forge] .forge-ctas .forge-ghost {
+  font-family: inherit;
+  color: var(--forge-soft);
+}
+/* "sheen": a band of light sweeps across on hover. */
+html[data-theme='forge'] [data-forge] .forge-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--foreground) 14%, transparent),
+    transparent 70%
+  );
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-theme='forge']:not([data-motion='none'])[data-button-hover='sheen'] [data-forge] .forge-btn::after {
+    transition: transform 520ms var(--ease-out);
+  }
+  html[data-theme='forge'][data-button-hover='sheen'] [data-forge] .forge-btn:hover::after {
+    transform: translateX(110%);
+  }
+  html[data-theme='forge']:not([data-motion='none']) [data-forge] :is(.forge-btn, .forge-ghost, .forge-links a) {
+    transition:
+      transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 160ms ease-out;
+  }
+  html[data-theme='forge'] [data-forge] :is(.forge-btn, .forge-ghost, .forge-links a):active {
+    transform: translateY(1px);
+  }
+}
+html[data-theme='forge'] [data-forge] .forge-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--forge-mono);
+  font-size: 0.875rem;
+  color: var(--forge-soft);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  html[data-theme='forge'] [data-forge] :is(.forge-ghost, .forge-links a):hover {
+    color: var(--foreground);
+  }
+}
+
+/* The ring round the picture: look.style.avatarRing "spin" (the first) draws Midnight's own, a raised tile edge. */
+html[data-theme='forge'][data-avatar-ring='spin']:not([data-avatar='hexagon']) [data-forge] .pf-avatar {
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--foreground) 9%, var(--background)),
+    0 0 0 4px var(--forge-line),
+    0 8px 20px color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+/* The gap between sections: each section's own rule marks it. */
+html[data-theme='forge'] .forge-seam {
+  height: 0;
+}
+
+/*
+ * The bar. chrome.nav top and pill: a bar across the top with a hairline under it, the pixel name at the column's
+ * start, the section names, the controls; the current section underlined with light. floating: a raised dock at the
+ * bottom centre with bracket corners; rail: the same on the start edge. A phone has the dock at the bottom.
+ */
+html[data-theme='forge'] .forge-dock {
+  --forge-bk: var(--forge-tick);
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border: 1px dashed var(--forge-dash);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 0 / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 0 / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 0 / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 0 / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 100% / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 100% / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 100% / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 100% / 1.5px 0.5rem no-repeat,
+    color-mix(in oklab, var(--popover) 90%, transparent);
+  inset-inline-start: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+}
+html[data-theme='forge'][dir='rtl'] .forge-dock {
+  transform: translateX(50%);
+}
+html[data-theme='forge'] [data-dock-at='none'] .forge-dock {
+  inset-inline-start: auto;
+  inset-inline-end: 1rem;
+  transform: none;
+}
+html[data-theme='forge'] .forge-mark {
+  display: none;
+}
+html[data-theme='forge'] .forge-slot {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: var(--forge-slot);
+  height: var(--forge-slot);
+  border-radius: var(--radius-md);
+  color: var(--muted-foreground);
+  text-decoration: none;
+  cursor: pointer;
+}
+html[data-theme='forge'] .forge-slot svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+html[data-theme='forge'] .forge-nav-label {
+  display: none;
+}
+/* The controls show icons only; their words stay as their names. */
+html[data-theme='forge'] .forge-dock .forge-slot > span:not([aria-hidden]),
+html[data-theme='forge'] .forge-dock .forge-slot > kbd {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  html[data-theme='forge'] .forge-slot:hover {
+    color: var(--foreground);
+    background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  }
+}
+html[data-theme='forge'] .forge-slot[aria-current] {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+html[data-theme='forge'] .forge-slot[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: 0.1875rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--forge-glow);
+}
+html[data-theme='forge'] .forge-chip span {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 999px;
+  background: var(--swatch);
+}
+html[data-theme='forge'] .forge-chip {
+  min-width: 2rem;
+  height: 2rem;
+  margin-inline: 0.25rem;
+}
+html[data-theme='forge'] .forge-dock-rule {
+  flex: none;
+  width: 1px;
+  height: 1.25rem;
+  margin-inline: 0.25rem;
+  background: var(--forge-line);
+}
+html[data-theme='forge'] .forge-menu {
+  bottom: 100%;
+  top: auto;
+  margin-bottom: 0.5rem;
+  border-radius: var(--radius-md);
+}
+/*
+ * The section links: one row. With more than fit, the rest wrap to a hidden row ("…" or ⌘K opens the command menu
+ * with all). A keyboard-focused link on the hidden row puts the links on one row, which the box scrolls to show it
+ * with its ring; after blur they wrap again.
+ */
+html[data-theme='forge'] .forge-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.25rem;
+  row-gap: 4rem;
+  height: calc(var(--forge-slot) + 0.75rem);
+  margin: -0.375rem;
+  padding: 0.375rem;
+  overflow: hidden;
+}
+html[data-theme='forge'] [data-more] .forge-nav {
+  width: calc(var(--forge-slot) * 7 + 0.25rem * 6 + 0.75rem);
+}
+html[data-theme='forge'] .forge-nav:has(a:focus-visible) {
+  flex-wrap: nowrap;
+  scroll-padding-inline: 0.375rem;
+}
+@media (min-width: 48em) {
+  /* top and pill: the bar across the top, its parts on the column's edges. The section names show; the icons go. */
+  html[data-theme='forge'] [data-dock-at='top'] .forge-dock {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    inset-inline: 0;
+    transform: none;
+    gap: 0.25rem;
+    height: var(--forge-bar);
+    padding: 0 max(var(--forge-edge), (100% - var(--forge-col)) / 2);
+    border: 0;
+    border-block-end: 1px solid var(--forge-line);
+    border-radius: 0;
+    background: var(--background);
+  }
+  /* A focused link scrolls clear of the sticky bar. */
+  html[data-theme='forge']:has([data-dock-at='top']) {
+    scroll-padding-top: var(--forge-bar);
+  }
+  /* The padding already clears the bar: keep a nav click landing where it did (bar + 1rem). */
+  html[data-theme='forge']:has([data-dock-at='top']) [data-forge] .pf-section {
+    scroll-margin-top: 1rem;
+  }
+  /* chrome.nav pill: the bar as a bracketed capsule a little below the top edge, as wide as the column. */
+  html[data-theme='forge'] [data-nav='pill'][data-dock-at='top'] .forge-dock {
+    top: 0.75rem;
+    width: min(calc(100% - 2rem), calc(var(--forge-col) + 3rem));
+    margin-inline: auto;
+    padding: 0 1.5rem;
+    border: 1px dashed var(--forge-dash);
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--popover) 90%, transparent);
+  }
+  html[data-theme='forge'] [data-dock-at='top'] .forge-mark {
+    display: block;
+    flex: none;
+    margin-inline-end: auto;
+    padding-inline-end: 1.5rem;
+    font-family: var(--forge-display);
+    font-weight: var(--forge-display-weight);
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--forge-soft);
+    text-decoration: none;
+  }
+  html[data-theme='forge'] [data-dock-at='top'] .forge-nav {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    justify-content: safe flex-end;
+    column-gap: 0.25rem;
+    height: var(--forge-bar);
+    margin-block: 0;
+  }
+  html[data-theme='forge'] [data-dock-at='top'] [data-more] .forge-nav {
+    width: auto;
+  }
+  html[data-theme='forge'] [data-dock-at='top'] .forge-nav .forge-slot {
+    height: calc(var(--forge-bar) - 0.75rem);
+    padding-inline: 0.75rem;
+    border-radius: 0;
+    background: none;
+  }
+  /* The icons go out of sight but stay drawn, so look.style.iconHover still acts on them. */
+  html[data-theme='forge'] [data-dock-at='top'] .forge-nav .forge-slot > svg {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  html[data-theme='forge'] [data-dock-at='top'] .forge-nav-label {
+    display: inline;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  /* The current section: a short line of light on the bar's own hairline. */
+  html[data-theme='forge'] [data-dock-at='top'] .forge-slot[aria-current]::after {
+    bottom: calc(-0.375rem - 1px);
+    width: calc(100% - 1.5rem);
+    height: 0.125rem;
+    border-radius: 0;
+  }
+  html[data-theme='forge'] [data-dock-at='top'] .forge-search {
+    gap: 0.5rem;
+    margin-inline-start: 0.5rem;
+    padding-inline: 0.625rem 0.375rem;
+    height: 2.25rem;
+    border: 1px solid var(--forge-line);
+    font-size: 0.875rem;
+  }
+  html[data-theme='forge'] [data-dock-at='top'] .forge-dock .forge-search > span:not([aria-hidden]) {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  html[data-theme='forge'] [data-dock-at='top'] .forge-dock .forge-search > kbd {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    padding: 0 0.3125rem;
+    border: 1px solid var(--forge-line);
+    border-radius: var(--radius-sm);
+    font-family: var(--forge-mono);
+    font-size: 0.75rem;
+  }
+  html[data-theme='forge'] [data-dock-at='top'] .forge-more {
+    display: none;
+  }
+  html[data-theme='forge'] [data-dock-at='top'] .forge-menu {
+    top: 100%;
+    bottom: auto;
+  }
+  /* rail: on the start edge, vertical, centred (the start edge is the right in a right-to-left page). */
+  html[data-theme='forge'] [data-dock-at='rail'] .forge-dock {
+    flex-direction: column;
+    inset-inline-start: 1rem;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+  html[data-theme='forge'] [data-dock-at='rail'] .forge-nav {
+    flex-direction: column;
+    column-gap: 4rem;
+    width: calc(var(--forge-slot) + 0.75rem);
+    height: auto;
+  }
+  html[data-theme='forge'] [data-dock-at='rail'] [data-more] .forge-nav {
+    height: calc(var(--forge-slot) * 7 + 0.25rem * 6 + 0.75rem);
+  }
+  html[data-theme='forge'] [data-dock-at='rail'] .forge-nav:has(a:focus-visible) {
+    scroll-padding-block: 0.375rem;
+  }
+  html[data-theme='forge'] [data-dock-at='rail'] .forge-dock-rule {
+    width: 1.25rem;
+    height: 1px;
+  }
+  html[data-theme='forge'] [data-dock-at='rail'] .forge-menu {
+    inset-inline-start: 100%;
+    bottom: 0;
+    margin-inline-start: 0.5rem;
+  }
+  html[data-theme='forge'] [data-dock-at='rail'] .forge-main {
+    padding-inline-start: 4rem;
+  }
+}
+html[data-theme='forge'] :is([data-dock-at='floating'], [data-dock-at='rail']) .forge-main {
+  padding-block-end: 5rem;
+}
+html[data-theme='forge']:has([data-dock-at='floating']) {
+  scroll-padding-bottom: 5rem;
+}
+/* A phone: the dock at the bottom, the full width less 1rem; the first 3 sections, each its icon over its name. */
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] {
+    --forge-slot: 2.25rem;
+    --forge-bar: 0rem;
+  }
+  html[data-theme='forge'] .forge-dock:not([data-min]),
+  html[data-theme='forge'] [data-dock-at] .forge-dock:not([data-min]) {
+    border-radius: 0;
+    inset-inline: 0.5rem;
+    top: auto;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    justify-content: space-between;
+    transform: none;
+    /* Solid: on a phone the page's text runs right under the dock's labels, and showed through in light mode. */
+    background-color: var(--popover);
+  }
+  html[data-theme='forge'] .forge-nav,
+  html[data-theme='forge'] [data-more] .forge-nav {
+    --forge-slot: 2.875rem;
+    width: calc(3.75rem * 3 + 0.25rem * 2 + 0.75rem);
+  }
+  html[data-theme='forge'] .forge-nav .forge-slot {
+    flex-direction: column;
+    gap: 0.125rem;
+    width: 3.75rem;
+  }
+  html[data-theme='forge'] .forge-nav .forge-slot > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  html[data-theme='forge'] .forge-nav-label {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.6875rem;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  html[data-theme='forge'] .forge-nav .forge-slot[aria-current]::after {
+    content: none;
+  }
+  html[data-theme='forge'] .forge-more {
+    display: none;
+  }
+  html[data-theme='forge'] .forge-dock-rule {
+    display: none;
+  }
+  html[data-theme='forge'] [data-forge] .forge-main {
+    padding-block-end: 4.5rem;
+  }
+  /* A focused link scrolls clear of the fixed dock. */
+  html[data-theme='forge'] {
+    scroll-padding-bottom: 4.5rem;
+  }
+}
+
+/* The close: small and quiet in the column: the name in pixels, the year and name in mono. */
+html[data-theme='forge'] .forge-footer {
+  display: grid;
+  justify-items: start;
+  gap: 0.375rem;
+  width: var(--forge-col);
+  margin-inline: auto;
+  padding-block: 2.5rem 3rem;
+  border-block-start: 1px solid var(--forge-line);
+  font-family: var(--forge-mono);
+  font-size: 0.875rem;
+  color: var(--forge-soft);
+}
+html[data-theme='forge'] .forge-footer > p {
+  margin: 0;
+}
+html[data-theme='forge'] .forge-footer-name {
+  margin-block-end: 0.5rem;
+  font-family: var(--forge-display);
+  font-weight: var(--forge-display-weight);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+html[data-theme='forge']
+  :is([lang|='ar'], [lang|='ur'], [lang|='fa'], [lang|='he'], [lang|='zh'], [lang|='ja'], [lang|='ko'])
+  .forge-footer-name {
+  text-transform: none;
+}
+/* chrome.footer columns and signature, and the docks (chrome.tsx): in the column, mono, the name in pixels. */
+html[data-theme='forge'] .pf-foot {
+  width: var(--forge-col);
+  max-width: none;
+  padding-inline: 0;
+  border-top-color: var(--forge-line);
+  font-family: var(--forge-mono);
+}
+html[data-theme='forge'] .pf-foot .pf-foot-sign {
+  font-family: var(--forge-display);
+  font-weight: var(--forge-display-weight);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html[data-theme='forge'] :is(.pf-float-nav, .pf-dock) {
+  border: 1px dashed var(--forge-dash);
+  background: color-mix(in oklab, var(--popover) 90%, transparent);
+}
+html[data-theme='forge'] .pf-dock :is(a, button) {
+  font-family: var(--forge-mono);
+}
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] :is(.forge-footer, .pf-foot) {
+    padding-block-end: 5.5rem;
+  }
+  html[data-theme='forge'] [data-forge] .forge-main:has(+ .forge-footer) {
+    padding-block-end: 0;
+  }
+}
+
+/*
+ * Hero: the nameplate. Four arrangements (data-stage) of the same parts: the picture tile, the status line, the
+ * pixel name, the headline and the raised buttons.
+ */
+html[data-theme='forge'] [data-forge] .forge-scene.forge-hero[data-slot='panel'] {
+  display: block;
+  padding-block: 0;
+}
+html[data-theme='forge'] [data-forge] .forge-game {
+  padding-block: clamp(1.5rem, 4vw, 3rem) 0;
+}
+html[data-theme='forge'] [data-forge] .forge-game .pf-game-wrap {
+  margin: 0;
+}
+html[data-theme='forge'] [data-forge] .forge-room {
+  --forge-name: clamp(1.75rem, 1.05rem + 2.6vw, 3rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'status' 'name' 'head' 'lead' 'ctas';
+  align-items: center;
+  gap: 0 1.5rem;
+  padding-block: clamp(3rem, 9vh, 6rem) 1.5rem;
+  container-type: inline-size;
+}
+html[data-theme='forge'] [data-forge] [data-pic] .forge-room {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'pic status' 'pic name' 'head head' 'lead lead' 'ctas ctas';
+}
+html[data-theme='forge'] [data-forge] .forge-room > * {
+  min-width: 0;
+}
+/* The CV button has no area: placed by itself it would land in the picture's column and widen it. */
+html[data-theme='forge'] [data-forge] .forge-room > .pf-cv {
+  grid-column: 1 / -1;
+}
+html[data-theme='forge'] [data-forge] .forge-nameplate {
+  position: relative;
+  grid-area: name;
+  align-self: start;
+  justify-self: start;
+  margin: 0;
+  font-family: var(--forge-display);
+  font-weight: var(--forge-display-weight);
+  font-size: var(--forge-name);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--foreground);
+  /* A word wider than its column breaks: the name must never leave the page. */
+  overflow-wrap: anywhere;
+}
+html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-word {
+  white-space: nowrap;
+}
+html[data-theme='forge'].dark [data-forge] .forge-letters {
+  text-shadow: 0 0 0.4em color-mix(in oklab, var(--forge-glow) 28%, transparent);
+}
+html[data-theme='forge'] [data-forge] .forge-nameplate[data-script='other'] {
+  font-weight: 700;
+  line-height: 1.2;
+}
+/* look.themeOptions.forge.nameplate: pixel (default), outline, embossed (a hard lit back), plain (the text face). */
+html[data-theme='forge'][data-opt-nameplate='outline'] [data-forge] .forge-letters {
+  color: transparent;
+  -webkit-text-stroke: max(1px, 0.03em) var(--foreground);
+  text-shadow: none;
+}
+html[data-theme='forge'][data-opt-nameplate='embossed'] [data-forge] .forge-letters {
+  text-shadow: 0.06em 0.06em 0 var(--forge-glow);
+}
+html[data-theme='forge'][data-opt-nameplate='plain'] [data-forge] .forge-nameplate {
+  font-family: var(--font-inter);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+html[data-theme='forge'][data-opt-nameplate='plain'] [data-forge] .forge-letters {
+  text-shadow: none;
+}
+
+/* Sparks: pixels come off the nameplate and drift up (look.themeOptions.forge.sparks: many, some (default), none). */
+html[data-theme='forge'] [data-forge] .forge-sparks {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(100% + 0.25em);
+  width: 1em;
+  pointer-events: none;
+}
+html[data-theme='forge'] [data-forge] .forge-spark {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  bottom: calc(var(--y) * 1em);
+  width: calc(var(--s) * 0.1875rem);
+  height: calc(var(--s) * 0.1875rem);
+  background: var(--forge-glow);
+  opacity: calc(1 - var(--y));
+}
+html[data-theme='forge'][data-opt-sparks='some'] [data-forge] .forge-spark:nth-child(n + 7),
+html[data-theme='forge'][data-opt-sparks='none'] [data-forge] .forge-sparks,
+html[data-theme='forge'][data-opt-nameplate='plain'] [data-forge] .forge-sparks {
+  display: none;
+}
+
+html[data-theme='forge'] .forge-onair {
+  display: inline-flex;
+  grid-area: status;
+  align-self: end;
+  justify-self: start;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--forge-mono);
+  font-size: 0.9375rem;
+  color: var(--forge-soft);
+}
+html[data-theme='forge'] [data-forge] .forge-headline {
+  grid-area: head;
+  margin: 0.5rem 0 0;
+  max-width: 44ch;
+  font-family: var(--forge-mono);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--forge-soft);
+  text-wrap: pretty;
+}
+/* The rotating headlines (FlipSentences) at the headline's size and face, not the shared small mono line. */
+html[data-theme='forge'] [data-forge] .forge-headline > p {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+html[data-theme='forge'] [data-forge] .forge-lead {
+  grid-area: lead;
+  margin-block-start: 1.75rem;
+}
+html[data-theme='forge'] [data-forge] [data-stage='centered'] .forge-lead > p {
+  margin-inline: auto;
+}
+html[data-theme='forge'] [data-forge] .forge-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  grid-area: ctas;
+  margin-block-start: 2rem;
+}
+/* The socials ride in the buttons' row: one row, and the socials section is not drawn again under it. */
+html[data-theme='forge'] [data-forge] .forge-ctas > .forge-links {
+  display: contents;
+}
+html[data-theme='forge'] [data-forge] .forge-main:has(.forge-hero .forge-ctas > .forge-links) [data-kind='socials'] {
+  display: none;
+}
+html[data-theme='forge'] [data-forge] .forge-avatar {
+  grid-area: pic;
+  align-self: center;
+  width: clamp(4.5rem, 7vw, 5.75rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+/* look.style.avatar "circle" (the first) is Midnight's own: a rounded-square raised tile. */
+html[data-theme='forge'][data-avatar='circle'] [data-forge] .forge-avatar {
+  border-radius: 0.875rem;
+}
+
+/* centred: the picture on top, everything on the centre line. */
+html[data-theme='forge'] [data-forge] [data-stage='centered'] .forge-room,
+html[data-theme='forge'] [data-forge] [data-stage='centered'][data-pic] .forge-room {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'pic' 'status' 'name' 'head' 'lead' 'ctas';
+  justify-items: center;
+  text-align: center;
+}
+html[data-theme='forge'] [data-forge] [data-stage='centered'] :is(.forge-nameplate, .forge-onair) {
+  justify-self: center;
+}
+html[data-theme='forge'] [data-forge] [data-stage='centered'] .forge-avatar {
+  margin-block-end: 1.5rem;
+}
+html[data-theme='forge'] [data-forge] [data-stage='centered'] .forge-ctas {
+  justify-content: center;
+}
+
+/* split: the words at the start, the picture large at the end. */
+html[data-theme='forge'] [data-forge] [data-stage='split'][data-pic] .forge-room {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto auto 1fr;
+  grid-template-areas: 'status pic' 'name pic' 'head pic' 'lead pic' 'ctas pic';
+  column-gap: clamp(1.5rem, 5vw, 4rem);
+}
+html[data-theme='forge'] [data-forge] [data-stage='split'] .forge-avatar {
+  align-self: start;
+  width: clamp(9rem, 22vw, 15rem);
+}
+
+/* editorial: the name as a lit sign across the column, sized from its longest word; the picture small above it. */
+html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-room,
+html[data-theme='forge'] [data-forge] [data-stage='editorial'][data-pic] .forge-room {
+  --forge-name: min(calc(100cqi / (var(--len) * 0.66)), 7.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'pic' 'status' 'name' 'head' 'lead' 'ctas';
+}
+html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-avatar {
+  width: 3.5rem;
+  margin-block-end: 1.5rem;
+}
+html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-nameplate {
+  line-height: 0.95;
+  margin-block-start: 0.5rem;
+  overflow-wrap: normal;
+}
+html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-nameplate[data-script='other'] {
+  --forge-name: min(calc(100cqi / (var(--len) * 0.95)), 6rem);
+}
+/* A right-to-left page still reads a Latin name from its first letter. */
+html[data-theme='forge'][dir='rtl'] [data-forge] .forge-nameplate:not([data-script='other']) .forge-letters {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/*
+ * On a right-to-left page, the person's left-to-right lines sit on the page's start edge with the rest: each block
+ * as wide as its text, placed at the start. (Chrome has no text-align: match-parent, and the CSS build turns :dir()
+ * into :lang(), which a Latin line inside an Arabic page still matches as Arabic.)
+ */
+html[data-theme='forge'][dir='rtl'] [data-forge] :is(p, h3, h4, .forge-highlights > li)[dir='auto'] {
+  width: fit-content;
+  justify-self: start;
+}
+/* Its lines too take the page's side (Chrome's own name for match-parent): an English line under an Arabic title. */
+html[data-theme='forge'][dir='rtl'] [data-forge] :is(p, h3, h4, li, blockquote)[dir='auto'] {
+  text-align: -webkit-match-parent;
+}
+html[data-theme='forge'][dir='rtl'] [data-forge] [data-stage='centered'] :is(p, h3, h4, .forge-onair)[dir='auto'] {
+  justify-self: center;
+}
+
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] [data-forge] .forge-room {
+    padding-block-start: 2.5rem;
+    column-gap: 1rem;
+  }
+  html[data-theme='forge'] [data-forge] .forge-avatar {
+    width: 4.25rem;
+  }
+  html[data-theme='forge'] [data-forge] [data-stage='split'][data-pic] .forge-room {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'pic' 'status' 'name' 'head' 'lead' 'ctas';
+  }
+  html[data-theme='forge'] [data-forge] [data-stage='split'] .forge-avatar {
+    width: 7rem;
+    margin-block-end: 1.25rem;
+  }
+}
+
+/* About: the bio in two tones, soft text with its bold words in ink; the person's lines under it in mono. */
+html[data-theme='forge'] .forge-bio {
+  display: grid;
+  gap: 1.125rem;
+}
+html[data-theme='forge'] .forge-bio > p {
+  margin: 0;
+  max-width: 64ch;
+  font-size: var(--step-1);
+  line-height: 1.7;
+  color: var(--forge-soft);
+}
+html[data-theme='forge'] .forge-bio strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+html[data-theme='forge'] .forge-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--forge-mono);
+  font-size: 0.9375rem;
+  color: var(--forge-soft);
+}
+html[data-theme='forge'] .forge-facts li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+html[data-theme='forge'] .forge-facts svg {
+  flex: none;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  translate: 0 0.15em;
+  color: var(--forge-glow);
+}
+html[data-theme='forge'] .forge-facts a {
+  color: var(--foreground);
+}
+
+/* Socials: raised chips, each its mark and the handle. */
+html[data-theme='forge'] .forge-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] [data-forge] .forge-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--foreground);
+  text-decoration: none;
+}
+html[data-theme='forge'] .forge-links svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--forge-soft);
+}
+html[data-theme='forge'] .forge-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+/*
+ * Lists of entries (experience, education and the Tier 2 lists): each entry its name and, at the line's end, its
+ * dates in mono; the text under them.
+ */
+html[data-theme='forge'] .forge-rows {
+  display: grid;
+  gap: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-row {
+  position: relative;
+  display: grid;
+  gap: 0.5rem 0;
+}
+@media (min-width: 48em) {
+  html[data-theme='forge'] .forge-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 1.5rem;
+  }
+  html[data-theme='forge'] .forge-row > * {
+    grid-column: 1 / -1;
+  }
+  html[data-theme='forge'] .forge-row > .forge-when + .forge-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  html[data-theme='forge'] .forge-row > .forge-when {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+html[data-theme='forge'] .forge-when {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  margin: 0;
+}
+
+/* Experience: a rail down the start edge, a ring for each company; the line from the current one is lit. */
+html[data-theme='forge'] [data-forge] .forge-experience .forge-row {
+  padding-inline-start: 2.25rem;
+}
+html[data-theme='forge'] [data-forge] .forge-experience .forge-row::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.85rem -2.5rem;
+  inset-inline-start: calc(0.5rem - 0.5px);
+  width: 1px;
+  background: var(--forge-line);
+}
+html[data-theme='forge'] [data-forge] .forge-experience .forge-row:last-child::before {
+  inset-block-end: 0;
+  background: linear-gradient(var(--forge-line), transparent);
+}
+html[data-theme='forge'] [data-forge] .forge-experience .forge-row[data-current]::before {
+  background: linear-gradient(var(--forge-glow), var(--forge-line) 60%);
+}
+/* The entry's ring (look.style.nodes), lit for what is current. */
+html[data-theme='forge'] [data-forge] .forge-when .rail-nodes {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  --amber: var(--forge-dash);
+}
+html[data-theme='forge'] [data-forge] .forge-experience .forge-when .rail-nodes {
+  position: absolute;
+  inset-block-start: 0.55rem;
+  inset-inline-start: calc(0.5rem - 3.5px);
+}
+html[data-theme='forge'] [data-forge] [data-current] .forge-when .rail-nodes {
+  --amber: var(--forge-glow);
+  filter: drop-shadow(0 0 0.375rem var(--forge-glow));
+}
+html[data-theme='forge'] .forge-positions {
+  display: grid;
+  gap: 1.75rem;
+}
+html[data-theme='forge'] .forge-position {
+  display: grid;
+  gap: 0.5rem;
+}
+html[data-theme='forge'] .forge-position h4 {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 500;
+  color: var(--foreground);
+}
+html[data-theme='forge'] .forge-position > p {
+  margin: 0;
+}
+html[data-theme='forge'] .forge-highlights {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  color: var(--forge-soft);
+  list-style: square;
+}
+html[data-theme='forge'] .forge-highlights li::marker {
+  color: var(--forge-glow);
+}
+html[data-theme='forge'] .forge-sub {
+  margin-block-start: 1rem;
+}
+html[data-theme='forge'] .forge-logo {
+  display: inline-block;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline-end: 0.625rem;
+  overflow: hidden;
+  vertical-align: -0.45em;
+  border-radius: var(--radius-sm);
+  background: var(--forge-raise);
+  box-shadow: var(--forge-raise-edge);
+}
+
+/*
+ * Cards: projects and the Tier 2 grids (open source, demos, writing, certificates). A dashed hairline with small
+ * bracket corners in ink, the picture on a raised surface inside.
+ */
+html[data-theme='forge']
+  :is(
+    .forge-proj,
+    [data-fg='open-source'] .forge-row,
+    [data-fg='showcase'] .forge-row,
+    [data-fg='writing'] .forge-row,
+    [data-fg='certificates'] .forge-row
+  ) {
+  --forge-bk: var(--forge-tick);
+  padding: 0.75rem;
+  border: 1px dashed var(--forge-dash);
+  background:
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 0 / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 0 / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 0 / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 0 / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 100% / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 100% / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 100% / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 100% / 1.5px 0.5rem no-repeat;
+}
+html[data-theme='forge']
+  :is([data-fg='open-source'], [data-fg='showcase'], [data-fg='writing'], [data-fg='certificates'])
+  .forge-rows {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+html[data-theme='forge']
+  :is([data-fg='open-source'], [data-fg='showcase'], [data-fg='writing'], [data-fg='certificates'])
+  .forge-row {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1rem 1.125rem;
+}
+html[data-theme='forge']
+  :is([data-fg='open-source'], [data-fg='showcase'], [data-fg='writing'], [data-fg='certificates'])
+  .forge-row
+  > :is(*, .forge-when, .forge-when + .forge-title) {
+  grid-column: 1;
+  grid-row: auto;
+}
+
+@media (min-width: 48em) {
+  html[data-theme='forge']
+    :is([data-fg='open-source'], [data-fg='showcase'], [data-fg='writing'], [data-fg='certificates'])
+    .forge-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme='forge']
+    :is([data-fg='open-source'], [data-fg='showcase'], [data-fg='writing'], [data-fg='certificates'])
+    .forge-rows
+    > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Projects: two cards a row; an odd last card takes the full width. */
+html[data-theme='forge'] .forge-work {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48em) {
+  html[data-theme='forge'] .forge-work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme='forge'] .forge-proj:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  html[data-theme='forge'] .forge-proj:last-child:nth-child(odd) .forge-proj-cover {
+    aspect-ratio: 21 / 8;
+  }
+}
+html[data-theme='forge'] .forge-proj {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+html[data-theme='forge'] .forge-proj-cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+html[data-theme='forge'] .forge-proj-cover > * {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+html[data-theme='forge'] .forge-proj-logo {
+  width: 40%;
+  height: 40%;
+}
+html[data-theme='forge'] .forge-proj-text {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: 0 0.25rem 0.25rem;
+}
+html[data-theme='forge'] .forge-proj-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+html[data-theme='forge'] .forge-proj-head h3 {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+html[data-theme='forge'] [data-forge] .forge-proj-head .forge-ghost {
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+html[data-theme='forge'] [data-forge] .forge-proj-text > .forge-body {
+  font-family: var(--forge-mono);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+html[data-theme='forge'] .forge-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-thumbs button {
+  display: block;
+  width: 4rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+html[data-theme='forge'] .forge-clients-head {
+  margin-block-start: 1rem;
+}
+
+/* Skills: each group a mono name, its skills as raised chips; the most used in ink, the rest soft. */
+html[data-theme='forge'] .forge-skillset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+html[data-theme='forge'] .forge-skillset > div {
+  --forge-bk: var(--forge-tick);
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem 1.125rem;
+  border: 1px dashed var(--forge-dash);
+  background:
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 0 / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 0 / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 0 / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 0 / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 100% / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 0 100% / 1.5px 0.5rem no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 100% / 0.5rem 1.5px no-repeat,
+    linear-gradient(var(--forge-bk), var(--forge-bk)) 100% 100% / 1.5px 0.5rem no-repeat;
+}
+html[data-theme='forge'] .forge-skillset > div:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+html[data-theme='forge'] .forge-skillset dt {
+  padding-block-end: 0.625rem;
+  border-block-end: 1px solid var(--forge-line);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.8125rem;
+}
+html[data-theme='forge'] .forge-skillset dd {
+  margin: 0;
+}
+html[data-theme='forge'] .forge-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'][data-tag='mono'] [data-forge] .forge-words > li:not([data-used]) [data-slot='tag'] {
+  color: var(--forge-soft);
+}
+
+/* Stats: raised tiles in a row, joined by a dashed wire; the number in pixels. */
+html[data-theme='forge'] .forge-numerals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100% / 2 - 0.5rem, 10rem), 1fr));
+  gap: 1rem 2rem;
+  margin: 0;
+}
+html[data-theme='forge'] .forge-numerals > div {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--forge-raise);
+  box-shadow: var(--forge-raise-edge);
+}
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-numerals > div:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 100%;
+    width: 2rem;
+    border-block-start: 1px dashed color-mix(in oklab, var(--forge-glow) 60%, transparent);
+  }
+}
+html[data-theme='forge'] .forge-num {
+  margin: 0;
+  font-family: var(--forge-display);
+  font-weight: var(--forge-display-weight);
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Contact: the email as one large line, the rest under it. */
+html[data-theme='forge'] .forge-reach {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+}
+html[data-theme='forge'] [data-forge] .forge-email {
+  font-size: clamp(1.5rem, 1rem + 2.4vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--forge-glow);
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  html[data-theme='forge'] [data-forge] .forge-email:hover {
+    color: var(--link-color);
+  }
+}
+html[data-theme='forge'] .forge-form {
+  width: 100%;
+  max-width: 36rem;
+}
+/* The form's Send button is not a .forge-btn: give it the raised face, so its light text reads. */
+html[data-theme='forge'] [data-forge] .forge-form .pf-btn {
+  background: var(--forge-raise);
+  box-shadow: var(--forge-raise-edge);
+}
+
+/* A plain list: a name and its note on one line, wrapping on a phone (certifications). */
+html[data-theme='forge'] .forge-certs {
+  display: grid;
+  gap: 1rem;
+}
+html[data-theme='forge'] .forge-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='forge'] .forge-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+html[data-theme='forge'] .forge-list-name {
+  font-weight: 600;
+}
+
+/* Pictures drawn in the theme's colours (built-in covers) get a lighter surface than the dark ground, so they read. */
+html[data-theme='forge'].dark :is(.forge-proj-cover, .forge-thumbs, .fg-cover, .fg-frame, .fg-figure) {
+  --surface: color-mix(in oklab, var(--foreground) 16%, var(--background));
+  --surface-2: color-mix(in oklab, var(--foreground) 9%, var(--background));
+  background: color-mix(in oklab, var(--foreground) 9%, var(--background));
+}
+
+/* "Show more" at the content's end edge in mono capitals, the same in every section. */
+html[data-theme='forge'] [data-forge] .forge-showmore {
+  justify-content: flex-end;
+  padding-block: 0;
+  font-family: var(--forge-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Activity: the graph across the full column. */
+html[data-theme='forge'] [data-forge] [data-fg='activity'] {
+  --heat-1: color-mix(in oklab, var(--muted-foreground) 12%, var(--muted));
+  --heat-2: color-mix(in oklab, var(--muted-foreground) 28%, var(--muted));
+  --heat-3: color-mix(in oklab, var(--muted-foreground) 45%, var(--muted));
+  /* The top level is the one hot step: amber between the accent and its next darker step. */
+  --heat-4: color-mix(in oklab, var(--colors-accent-500) 40%, var(--colors-accent-600));
+}
+html[data-theme='forge']:not(.dark) [data-forge] [data-fg='activity'] {
+  --heat-1: color-mix(in oklab, var(--muted-foreground) 16%, var(--muted));
+  --heat-2: color-mix(in oklab, var(--muted-foreground) 32%, var(--muted));
+  --heat-3: color-mix(in oklab, var(--muted-foreground) 52%, var(--muted));
+  --heat-4: color-mix(in oklab, var(--colors-accent-500) 40%, var(--colors-accent-600));
+}
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph rect {
+  rx: 2px;
+}
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph :is(text, figcaption) {
+  font-family: var(--forge-mono);
+}
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div {
+  width: 100%;
+  overflow: visible;
+}
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div > div {
+  width: 100%;
+  overflow: visible;
+}
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div > div > svg {
+  width: 100%;
+  height: auto;
+}
+
+/* Motion: the nameplate switches on letter by letter; sparks drift up; the hero's parts rise in. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='forge']:not([data-motion='none']) [data-forge] .forge-letters span span {
+    animation: forge-on 900ms steps(1, end) backwards;
+    animation-delay: calc(var(--i) * 60ms + 120ms);
+  }
+  html[data-theme='forge']:not([data-motion='none']) [data-forge] .forge-spark {
+    animation: forge-drift calc(5s + var(--i) * 0.37s) linear infinite;
+    animation-delay: calc(var(--i) * -0.9s);
+  }
+  html[data-theme='forge']:not([data-motion='none']) [data-forge] :is(.forge-headline, .forge-ctas) {
+    animation: forge-rise 600ms var(--ease-out) 450ms backwards;
+  }
+}
+@keyframes forge-on {
+  0% {
+    opacity: 0.12;
+  }
+  30% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.35;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes forge-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-0.7em);
+    opacity: 0;
+  }
+}
+@keyframes forge-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* Testimonials: half the column, small type, as a note pinned beside the work. */
+@media (min-width: 48em) {
+  html[data-theme='forge'] [data-forge] [data-fg='testimonials'] .fg-quotes {
+    max-width: 50%;
+  }
+}
+html[data-theme='forge'] [data-forge] [data-fg='testimonials'] blockquote {
+  font-size: var(--step-0);
+  line-height: 1.6;
+}
+
+/* Experience on a phone (and without the track): the list, its rows past the third behind "Show more". */
+html[data-theme='forge'] .forge-rail:not([data-open]) .forge-rows > [data-more] {
+  display: none;
+}
+html[data-theme='forge'] .forge-track {
+  display: none;
+}
+/*
+ * A wide screen: the roles as stops on a line (a radio group, no script): a ring, the logo, the company, the dates.
+ * The line is lit from the start to the picked stop; the picked role's row shows below.
+ */
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-track {
+    position: relative;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 1rem;
+    padding-block-start: 1.75rem;
+  }
+  html[data-theme='forge'] .forge-track::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.4375rem;
+    inset-inline: 0.4375rem 0;
+    height: 1px;
+    background: var(--forge-line);
+  }
+  html[data-theme='forge'] .forge-stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 0.625rem;
+    padding: 0.5rem;
+    margin: -0.5rem;
+    border-radius: var(--radius-md);
+    color: var(--forge-soft);
+    cursor: pointer;
+  }
+  html[data-theme='forge'] .forge-stop > .forge-label {
+    grid-column: 1 / -1;
+    font-size: 0.875rem;
+  }
+  html[data-theme='forge'] .forge-stop > .forge-logo {
+    margin: 0;
+    vertical-align: 0;
+  }
+  html[data-theme='forge'] .forge-stop:not(:has(> .forge-logo)) > .forge-stop-name {
+    grid-column: 1 / -1;
+  }
+  html[data-theme='forge'] .forge-stop-name {
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  /* The ring on the line, and the line lit from it back to the start. */
+  html[data-theme='forge'] .forge-knob {
+    position: absolute;
+    inset-block-start: calc(-1.75rem + 0.5rem);
+    inset-inline-start: 0.5rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 1px solid var(--forge-dash);
+    border-radius: 999px;
+    background: var(--background);
+  }
+  html[data-theme='forge'] .forge-stop:has(input:checked) {
+    color: var(--foreground);
+  }
+  html[data-theme='forge'] .forge-stop:has(input:checked) .forge-knob {
+    border-color: var(--foreground);
+    background: radial-gradient(circle, var(--foreground) 35%, var(--background) 40%);
+    box-shadow: 0 0 0.75rem color-mix(in oklab, var(--foreground) 45%, transparent);
+  }
+  html[data-theme='forge'] .forge-stop:has(input:checked) .forge-knob::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(50% - 0.5px);
+    inset-inline-end: 100%;
+    width: 100vw;
+    height: 1px;
+    background: linear-gradient(to left, var(--foreground), transparent 12rem);
+    pointer-events: none;
+  }
+  html[data-theme='forge'][dir='rtl'] .forge-stop:has(input:checked) .forge-knob::before {
+    background: linear-gradient(to right, var(--foreground), transparent 12rem);
+  }
+  html[data-theme='forge'] .forge-stop[data-current] .forge-knob {
+    border-color: var(--forge-glow);
+  }
+  html[data-theme='forge'] .forge-track {
+    overflow: hidden;
+  }
+  html[data-theme='forge'] .forge-stop:has(input:focus-visible) {
+    outline: 2px solid var(--ring, var(--foreground));
+    outline-offset: 0;
+  }
+  @media (hover: hover) {
+    html[data-theme='forge'] .forge-stop:hover {
+      color: var(--foreground);
+    }
+  }
+  /* The rows: only the picked one, without the list's rail; "Show more" has nothing to show. */
+  html[data-theme='forge'] .forge-rail[data-stops] .forge-rows > li:nth-child(-n + 12) {
+    display: none;
+  }
+  html[data-theme='forge'] .forge-rail[data-stops] .forge-rows > [data-more]:nth-child(n + 13) {
+    display: grid;
+  }
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(1) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(1),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(2) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(2),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(3) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(3),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(4) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(4),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(5) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(5),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(6) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(6),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(7) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(7),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(8) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(8),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(9) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(9),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(10) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(10),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(11) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(11),
+  html[data-theme='forge']
+    .forge-experience:has(> .forge-trackbar > .forge-track > .forge-stop:nth-child(12) input:checked)
+    .forge-rail[data-stops]
+    .forge-rows
+    > li:nth-child(12) {
+    display: grid;
+  }
+  html[data-theme='forge'] [data-forge] .forge-experience .forge-rail[data-stops] .forge-row {
+    padding-inline-start: 0;
+  }
+  html[data-theme='forge'] [data-forge] .forge-experience .forge-rail[data-stops] .forge-row::before,
+  html[data-theme='forge'] [data-forge] .forge-experience .forge-rail[data-stops] .rail-nodes {
+    display: none;
+  }
+  html[data-theme='forge'] .forge-experience:has(.forge-rail[data-stops]) > .forge-showmore {
+    display: none;
+  }
+}
+
+/* The track's stops, round 4: every stop a tile, the picked one lit. */
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-stop > .forge-logo {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    vertical-align: 0;
+    font-family: var(--forge-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--forge-soft);
+  }
+  html[data-theme='forge'] .forge-stop:not(:has(input:checked)) > .forge-logo {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+  html[data-theme='forge'] .forge-stop:has(input:checked) {
+    color: var(--foreground);
+  }
+  html[data-theme='forge'] .forge-stop:has(input:checked) .forge-knob {
+    border-color: var(--forge-glow);
+    background: var(--forge-glow);
+    box-shadow: 0 0 0.75rem color-mix(in oklab, var(--forge-glow) 60%, transparent);
+  }
+  html[data-theme='forge'] .forge-stop:has(input:checked) .forge-knob::before {
+    inset-inline-end: auto;
+    inset-inline-start: 100%;
+    width: 14rem;
+    background: linear-gradient(to right, var(--forge-glow), transparent);
+  }
+  html[data-theme='forge'][dir='rtl'] .forge-stop:has(input:checked) .forge-knob::before {
+    background: linear-gradient(to left, var(--forge-glow), transparent);
+  }
+  html[data-theme='forge']
+    [data-forge]
+    .forge-experience
+    .forge-rail[data-stops]
+    :is(.forge-when, .forge-company):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  html[data-theme='forge'] .forge-experience:has(.forge-rail[data-open]) .forge-track {
+    display: none;
+  }
+}
+html[data-theme='forge'] .forge-all {
+  display: none;
+}
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-all {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+  }
+  html[data-theme='forge'] .forge-all > button {
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    font-family: var(--forge-mono);
+    font-size: 0.875rem;
+    color: var(--forge-soft);
+    cursor: pointer;
+  }
+  html[data-theme='forge'] .forge-all > button:hover {
+    color: var(--foreground);
+  }
+  html[data-theme='forge'] .forge-experience:has(.forge-track) > .forge-showmore {
+    display: none;
+  }
+}
+
+/* Writing: mixed cards (a cover beside none) would leave a hole, so with any cover the cards stack. :has() does not nest. */
+@media (min-width: 48em) {
+  html[data-theme='forge'] [data-fg='writing'] .forge-rows:has(.fg-cover) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-stop:has(input:checked) :is(.forge-stop-name, .forge-label) {
+    color: var(--foreground);
+  }
+}
+
+/* Round 5. */
+html[data-theme='forge'] [data-forge] .forge-ctas .forge-ghost {
+  color: var(--foreground);
+}
+/* The heatmap: every other month named on a phone, at a readable size. */
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph svg text:nth-of-type(even) {
+    display: none;
+  }
+  html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph svg text {
+    font-size: 1.5em;
+  }
+}
+/* The role on the name's line: a mono "/ role" beside the pixel name. A name wider than the row less 16rem
+   (24rem with a picture) wraps between its words, so the role keeps about 10rem beside it. */
+html[data-theme='forge'] [data-forge] .forge-room {
+  grid-template-areas: 'status status' 'name head' 'lead lead' 'ctas ctas';
+  grid-template-columns: fit-content(calc(100% - 16rem)) minmax(0, 1fr);
+}
+html[data-theme='forge'] [data-forge] [data-pic] .forge-room {
+  grid-template-columns: auto fit-content(calc(100% - 24rem)) minmax(0, 1fr);
+  grid-template-areas: 'pic status status' 'pic name head' 'lead lead lead' 'ctas ctas ctas';
+}
+html[data-theme='forge'] [data-forge] [data-stage='stage'] .forge-headline,
+html[data-theme='forge'] [data-forge] [data-stage='editorial'] .forge-headline {
+  align-self: center;
+  margin: 0;
+  /* Past the sparks, which rise just after the name. */
+  margin-inline-start: 4rem;
+}
+html[data-theme='forge'] [data-forge] .forge-room > .forge-headline::before {
+  content: '/\00a0';
+  color: var(--forge-dash);
+}
+html[data-theme='forge'] [data-forge] [data-stage='centered'] .forge-headline,
+html[data-theme='forge'] [data-forge] [data-stage='split'] .forge-headline {
+  margin-block-start: 0.5rem;
+}
+@media (max-width: 47.99em) {
+  html[data-theme='forge'] [data-forge] .forge-room,
+  html[data-theme='forge'] [data-forge] [data-pic] .forge-room {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: 'pic status' 'pic name' 'pic head' 'lead lead' 'ctas ctas';
+  }
+  html[data-theme='forge'] [data-forge] .forge-room:not(:has(.forge-avatar)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'status' 'name' 'head' 'lead' 'ctas';
+  }
+  html[data-theme='forge'] [data-forge] :is([data-stage='stage'], [data-stage='editorial']) .forge-headline {
+    margin-inline-start: 0;
+  }
+}
+/* Every "Show more": a mono link at the end edge, not a pill. */
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn {
+  padding: 0.25rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--forge-mono);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  color: var(--forge-soft);
+  white-space: nowrap;
+}
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn::before {
+  content: none;
+}
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn > svg {
+  display: none;
+}
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn::after {
+  content: '»';
+  position: static;
+  inset: auto;
+  display: inline;
+  width: auto;
+  height: auto;
+  margin-inline-start: 0.5em;
+  opacity: 1;
+  transform: none;
+  background: none;
+}
+html[data-theme='forge'] [data-forge] .forge-showmore > .pf-btn:hover {
+  color: var(--foreground);
+  transform: none;
+}
+/* Cards in a row take the row's height. */
+html[data-theme='forge'] [data-forge] [data-fg] .forge-rows {
+  align-items: stretch;
+}
+html[data-theme='forge'] .forge-work {
+  align-items: stretch;
+}
+/* Arabic and Urdu: an English list's square bullets stay inside the column. */
+html[data-theme='forge'][dir='rtl'] [data-forge] .forge-highlights > li[dir='auto'] {
+  /* One bullet column on the page's start edge: the item boxes run the page's way, each line reads its own way. */
+  width: auto;
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+/* "ALL »" at the right end of the track's line. */
+html[data-theme='forge'] .forge-trackbar {
+  position: relative;
+}
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-trackbar > .forge-all {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    padding-inline-start: 0.75rem;
+    background: var(--background);
+  }
+  html[data-theme='forge'] .forge-all > button {
+    padding: 0;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+  html[data-theme='forge'] .forge-trackbar:has(.forge-all) > .forge-track::before {
+    inset-inline-end: 4rem;
+  }
+}
+
+/* Round 6: the heatmap exactly on the column, its scroll strip and footer without the shared side padding. */
+html[data-theme='forge'] [data-forge] [data-fg='activity'] .fg-graph figure > div > div {
+  padding-inline: 0;
+  mask-image: none;
+}
+/* Writing covers: rounded like the project covers, never taller than a card's text. */
+html[data-theme='forge'] [data-forge] [data-fg='writing'] .fg-cover {
+  max-height: 18rem;
+  border-radius: var(--radius-sm);
+}
+/* The picked stop's line is lit white, as the target. */
+@media (min-width: 64em) {
+  html[data-theme='forge'] .forge-stop:has(input:checked) .forge-knob::before {
+    background: linear-gradient(to right, var(--foreground), transparent);
+  }
+  html[data-theme='forge'][dir='rtl'] .forge-stop:has(input:checked) .forge-knob::before {
+    background: linear-gradient(to left, var(--foreground), transparent);
+  }
+}
+
+/* Round 7: right-to-left, wrapped fact lines start at the right edge; the legend reads left to right like the months. */
+html[data-theme='forge'][dir='rtl'] .forge-facts span[dir] {
+  text-align: -webkit-match-parent;
+}
+html[data-theme='forge'][dir='rtl']
+  [data-forge]
+  [data-fg='activity']
+  .fg-graph
+  figure
+  > div
+  > div:last-child
+  > div:last-child {
+  direction: ltr;
+  margin-inline: 0 auto;
+}
+/* Wrapped under the caption on a phone, the legend keeps to the caption's edge. */
+@media (max-width: 40em) {
+  html[data-theme='forge'][dir='rtl']
+    [data-forge]
+    [data-fg='activity']
+    .fg-graph
+    figure
+    > div
+    > div:last-child
+    > div:last-child {
+    margin-inline: auto 0;
+  }
+}

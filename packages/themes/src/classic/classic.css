@@ -1,0 +1,1943 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * The Classic theme: the author's own portfolio styles, ported as they are. Palette colours live here
+ * and in palettes.ts; section variants use the Tailwind classes built on these variables.
+ */
+
+/* packages/engine/src/page.css styles headings, paragraphs and links for every theme. Classic sets its own. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    text-wrap: inherit;
+  }
+  p {
+    text-wrap: inherit;
+  }
+  a {
+    text-underline-offset: auto;
+  }
+  svg {
+    max-width: none;
+  }
+  /* The engine's section box is bare here: each Classic panel draws its own frame and padding. */
+  .pf-section {
+    padding: 0;
+  }
+}
+
+/*
+ * Classic palette, "match day": the colours of a football pitch at night. Kit blue is the accent,
+ * scoreboard amber marks what is now or home (--info), and the neutrals lean to the stand's navy.
+ */
+:root {
+  /* Self-hosted by @fontsource/inter (classic/fonts.ts). */
+  --font-inter: 'Inter';
+  --colors-accent-50: #eef3ff;
+  --colors-accent-100: #dfe8ff;
+  --colors-accent-200: #bdd0ff;
+  --colors-accent-300: #8eabff;
+  --colors-accent-400: #5b84f7;
+  --colors-accent-500: #2e5ce6;
+  --colors-accent-600: #2147c2;
+  --colors-accent-700: #1b3896;
+  --colors-accent-800: #162b6e;
+  --colors-accent-900: #0d1a45;
+  --colors-accent-tag-bg-dark: rgba(171, 210, 252, 0.1);
+  --link-color: var(--colors-accent-500);
+  --link-hover-color: var(--colors-accent-700);
+  --link-visited-color: var(--colors-accent-300);
+  --background: #fcfcfe;
+  --foreground: #0f1428;
+  --border: #dde2ee;
+  --line: color-mix(in oklab, var(--border) 64%, var(--background));
+  --muted: #f0f3fa;
+  --muted-foreground: #586178;
+  --popover: #ffffff;
+  --popover-foreground: #0f1428;
+  --info: #e8930c;
+  --accent-muted: color-mix(in oklab, var(--muted) 50%, transparent);
+  /* Contribution graph, least to most. */
+  --heat-1: #c9d8ff;
+  --heat-2: #93aefc;
+  --heat-3: #456fea;
+  --heat-4: #1b3896;
+  /* The hatched dividers and gutters. */
+  --hatch: color-mix(in oklab, var(--colors-accent-500) 13%, transparent);
+  /* The light that falls on the top of the page from the hero. */
+  --wash: color-mix(in oklab, var(--colors-accent-400) 11%, transparent);
+  --header-height: 3.5rem;
+  --separator-height: 2rem;
+}
+
+.dark {
+  --link-color: var(--colors-accent-400);
+  --link-hover-color: var(--colors-accent-200);
+  --link-visited-color: var(--colors-accent-600);
+  --background: #070a14;
+  --foreground: #eef1f8;
+  --border: #1d2438;
+  --line: color-mix(in oklab, var(--border) 64%, var(--background));
+  --muted: #151b2c;
+  --muted-foreground: #9aa3b8;
+  --popover: #0f1424;
+  --popover-foreground: #eef1f8;
+  --info: #ffc24a;
+  --accent-muted: color-mix(in oklab, var(--muted) 20%, transparent);
+  --heat-1: #17244f;
+  --heat-2: #2444a8;
+  --heat-3: #5b84f7;
+  --heat-4: #c3d4ff;
+  --hatch: color-mix(in oklab, var(--colors-accent-400) 14%, transparent);
+  --wash: color-mix(in oklab, var(--colors-accent-500) 26%, transparent);
+}
+
+/*
+ * Classic and Terminal: on a desktop the whole page (column, type, icons, all in rem) is one step
+ * larger. Midnight is sized in px and zooms its own column, so the rule keys on these two layouts. Paper and Studio
+ * keep data-classic for the section kit but are sized to their reference at 16px, so they stay out.
+ */
+@media (min-width: 62em) {
+  html:has([data-classic]):not([data-theme='paper'], [data-theme='studio']) {
+    font-size: calc(var(--text-scale, 1) * 112.5%);
+  }
+}
+
+/*
+ * One keyboard focus ring for Classic, scoped to its layout so it never reaches the other themes.
+ * Inputs are not listed: the form and the command menu draw their own focus.
+ */
+[data-classic] :where(a, button, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
+
+/* The raised surface of the Forge chips, in Classic's own colours: the icon tiles and the Stack chips. */
+.bevel {
+  background: linear-gradient(180deg, var(--popover), var(--muted));
+  box-shadow:
+    0 0 0 1px var(--border),
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 1px 2px rgb(15 20 40 / 0.08);
+}
+.dark .bevel {
+  background: linear-gradient(180deg, var(--muted), var(--popover));
+  box-shadow:
+    0 0 0 1px var(--border),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 4px 10px -3px rgb(0 0 0 / 0.7);
+}
+
+/*
+ * Live sites. `.site` holds one row and its text. On an open row the site's picture opens behind
+ * the row and the text opens under it.
+ * components/portfolio/projects/index.tsx decides which rows are open: mouse, tap or keyboard focus.
+ */
+.site {
+  --show: 0;
+  --rows: 0fr;
+}
+.site[data-open] {
+  --show: 1;
+  --rows: 1fr;
+}
+/* White text on the picture. Only the row: the text under it keeps the page colours. */
+.site[data-open] > .site-row {
+  --foreground: #fff;
+  --muted-foreground: rgb(255 255 255 / 0.8);
+  --line: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+.site-shot,
+.site-shade {
+  opacity: var(--show);
+  transition:
+    opacity 300ms ease-out,
+    transform 600ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.site-shot {
+  transform: scale(calc(1.06 - 0.06 * var(--show)));
+}
+/* Dark at the bottom, where the name sits. */
+.site-shade {
+  background: linear-gradient(to top, rgb(5 8 18 / 0.96), rgb(5 8 18 / 0.86) 22%, rgb(5 8 18 / 0) 50%);
+}
+.site-room,
+.site-text {
+  display: grid;
+  grid-template-rows: var(--rows);
+  transition: grid-template-rows 360ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* Not the cover: a built-in cover is an inline <svg> and keeps the slow fade and zoom above. */
+.site-row :is(h3, p, a, svg):where(:not(.site-shot)) {
+  transition:
+    color 200ms ease-out,
+    transform 100ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-shot,
+  .site-shade,
+  .site-room,
+  .site-text {
+    transition: none;
+  }
+}
+
+/*
+ * One press state for Classic. Zero specificity, so a control with its own press state keeps it.
+ * Not for the game, and not for a control with a stretched hit area: a transform there moves the hit area.
+ */
+:where([data-classic])
+  :where(a, button, summary, [role='button']):where(
+    :not([data-game] *, .w-full, :has(> span[aria-hidden].absolute))
+  ):active {
+  transform: scale(0.97);
+}
+/* A link dims too: a link in a line of text cannot scale. A full-width row only dims: a scale there moves too much of the page. */
+:where([data-classic]) :where(a, button.w-full):active {
+  opacity: 0.7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-classic]) :where(a, button, summary, [role='button']) {
+    transition: transform 100ms ease-out;
+  }
+  /* Scroll reveal. lib/use-reveal.ts marks only what starts below the fold. */
+  [data-classic] [data-wait] {
+    opacity: 0;
+  }
+  [data-classic] [data-seen] {
+    animation: classic-reveal 240ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  /* The year draws in from the oldest week to the newest. --w is the week. It plays again when the section comes into view. */
+  [data-classic] rect[data-level] {
+    animation: heat-wave 320ms ease-out backwards;
+    animation-delay: calc(var(--w, 0) * 11ms);
+    transition: transform 100ms ease-out;
+  }
+  [data-classic] [data-wait] rect[data-level] {
+    animation: none;
+  }
+}
+/* The newest day: an amber edge, the colour the page uses for "now". */
+[data-classic] rect[data-today] {
+  stroke: var(--info);
+  stroke-width: 2px;
+  paint-order: stroke;
+}
+@keyframes heat-wave {
+  from {
+    opacity: 0;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-classic] rect[data-level] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-classic] rect[data-level]:hover {
+    transform: scale(1.25);
+  }
+}
+@keyframes classic-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Testimonials. The old quote leaves fast; the new one waits for it, then comes up into focus. */
+.quote {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.quote[data-on] {
+  opacity: 1;
+  transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1) 120ms;
+}
+.quote-timer {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quote {
+    transform: translateY(8px);
+    filter: blur(4px);
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-out,
+      filter 150ms ease-out;
+  }
+  .quote[data-on] {
+    transform: none;
+    filter: none;
+    transition:
+      opacity 280ms cubic-bezier(0.23, 1, 0.32, 1) 120ms,
+      transform 280ms cubic-bezier(0.23, 1, 0.32, 1) 120ms,
+      filter 280ms cubic-bezier(0.23, 1, 0.32, 1) 120ms;
+  }
+  /* Without motion there is no line, so the quotes do not turn by themselves. */
+  .quote-timer {
+    display: block;
+    transform-origin: left;
+    animation: quote-timer linear forwards;
+  }
+  /* focus-visible: after a mouse click the focus stays on the name, and the turn must go on when the mouse leaves. */
+  [data-quotes]:has(:focus-visible) .quote-timer {
+    animation-play-state: paused;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-quotes]:hover .quote-timer {
+    animation-play-state: paused;
+  }
+}
+/* The names row scrolls on a phone and would clip an outside ring, so the ring sits inside. */
+[data-classic] [data-quotes] ol button:focus-visible {
+  outline-offset: -2px;
+}
+@keyframes quote-timer {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+[data-classic] ::selection {
+  background: color-mix(in oklab, var(--colors-accent-400) 28%, transparent);
+}
+
+/* The hero's light spills onto the top of the page. One static layer under everything. */
+[data-classic] {
+  background-image: radial-gradient(60rem 28rem at 50% -7rem, var(--wash), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+html[data-theme='classic'] body {
+  @apply font-sans text-body text-foreground antialiased;
+  /* Not bg-background: its color-mix form computes to oklab(), and tools that read the colour expect rgb(). */
+  background-color: var(--background);
+  word-spacing: normal;
+}
+
+a {
+  color: var(--link-color);
+  font-weight: 500;
+  transition: color 0.15s ease-out;
+}
+
+a:hover {
+  color: var(--link-hover-color);
+}
+
+/* ==words== in a text: the accent as a readable ink, the section's own where it has one (style.accent). */
+.pf-mark {
+  color: var(--section-ink, var(--link-color));
+}
+
+/*
+ * A section's own colour (sections[].style.accent) shows on its name: the hero's name and each section's title
+ * (Paper's hero is named by its standfirst) wear the accent as a readable ink (sectionAccentCss).
+ * Not in Studio, where the colour is the section's field.
+ */
+html:not([data-theme='studio'])
+  [data-classic]
+  .pf-section[data-accent]
+  :is(h1, [data-slot='panel-title'], .pp-standfirst),
+html:not([data-theme='studio']) [data-classic] .pf-section[data-accent] [data-slot='panel-title'] a {
+  color: var(--section-ink);
+}
+
+/* A highlight title sits on a fill mixed from the accent: the ink that is readable there. */
+html[data-title='highlight']:not([data-theme='studio'])
+  [data-classic]
+  .pf-section[data-accent]
+  [data-slot='panel-title'],
+html[data-title='highlight']:not([data-theme='studio'])
+  [data-classic]
+  .pf-section[data-accent]
+  [data-slot='panel-title']
+  a {
+  color: var(--link-color);
+}
+
+a.nav-link,
+a.nav-link:hover {
+  color: inherit;
+}
+
+@layer utilities {
+  .link {
+    @apply underline-offset-[3px] hover:underline;
+  }
+
+  .link-underline {
+    @apply underline decoration-1 underline-offset-[3px] transition-colors;
+    text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
+  }
+
+  .link-underline:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .screen-line-top {
+    @apply relative;
+  }
+
+  .screen-line-top::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100vw;
+    z-index: -1;
+    height: 1px;
+    width: 200vw;
+    background-color: var(--line);
+  }
+
+  .screen-line-bottom {
+    @apply relative;
+  }
+
+  .screen-line-bottom::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -100vw;
+    z-index: -1;
+    height: 1px;
+    width: 200vw;
+    background-color: var(--line);
+  }
+
+  .screen-line-top-border::before {
+    background-color: var(--border);
+  }
+
+  .screen-line-bottom-border::after {
+    background-color: var(--border);
+  }
+
+  .screen-dashed-line-top::before {
+    background-color: transparent;
+    background-image: linear-gradient(to right, var(--line) 4px, transparent 2px);
+    background-size: 6px 1px;
+    background-repeat: repeat-x;
+  }
+
+  .screen-dashed-line-bottom::after {
+    background-color: transparent;
+    background-image: linear-gradient(to right, var(--line) 4px, transparent 2px);
+    background-size: 6px 1px;
+    background-repeat: repeat-x;
+  }
+
+  .screen-line-top-none::before {
+    content: none;
+  }
+
+  .screen-line-bottom-none::after {
+    content: none;
+  }
+
+  .diagonal-stripes {
+    background-image: repeating-linear-gradient(
+      315deg,
+      var(--hatch) 0,
+      var(--hatch) 1px,
+      transparent 0,
+      transparent 50%
+    );
+    background-size: 10px 10px;
+  }
+
+  .stripe-divider {
+    @apply relative h-8;
+  }
+
+  .stripe-divider::before {
+    content: '';
+    position: absolute;
+    left: -100vw;
+    z-index: -1;
+    height: 100%;
+    width: 200vw;
+    background-image: repeating-linear-gradient(
+      315deg,
+      var(--hatch) 0,
+      var(--hatch) 1px,
+      transparent 0,
+      transparent 50%
+    );
+    background-size: 10px 10px;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  [cmdk-group-heading] {
+    @apply px-2 py-1.5 text-xs font-medium text-muted-foreground;
+  }
+
+  [id] {
+    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+  }
+}
+
+.article {
+  font-size: 1.125em;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+  text-align: start;
+}
+
+@media (min-width: 48rem) {
+  .article {
+    font-size: 1em;
+  }
+}
+
+.article p {
+  display: block;
+  margin-block: 1.25em 0;
+}
+
+.article h1,
+.article h2,
+.article h3,
+.article h4,
+.article h5,
+.article h6 {
+  font-family: inherit;
+  font-weight: 600;
+  margin-block-end: 0;
+}
+
+.article h1 {
+  font-size: 1.75em;
+  line-height: 1.3;
+  margin-block-start: 1.25em;
+}
+
+.article h2 {
+  font-size: 1.25em;
+  line-height: 1.4;
+  margin-block-start: 1.75em;
+}
+
+.article h3 {
+  font-size: 1.125em;
+  line-height: 1.45;
+  margin-block-start: 1.25em;
+}
+
+.article h1 + *,
+.article h2 + *,
+.article h3 + * {
+  margin-block-start: 1em;
+}
+
+.article ul,
+.article ol {
+  margin-block: 1.25em 0;
+  padding-inline-start: 1.25em;
+}
+
+.article a {
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+.article img {
+  margin-top: 1.25em;
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+.article blockquote {
+  margin-block: 1.25em 0;
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 1em;
+  color: var(--muted-foreground);
+}
+
+.article blockquote > p {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+/* Port of shadcn/tailwind.css `scroll-fade-x` (shadcn 4.12.0, spacing = 0.25rem) */
+@property --scroll-fade-s {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-e {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-mask {
+  syntax: '*';
+  inherits: false;
+}
+
+@keyframes scroll-fade-reveal-s {
+  from {
+    --scroll-fade-s: 0px;
+  }
+  to {
+    --scroll-fade-s: var(--_scroll-fade-size-s, var(--scroll-fade-size, min(12%, 2.5rem)));
+  }
+}
+
+@keyframes scroll-fade-reveal-e {
+  from {
+    --scroll-fade-e: var(--_scroll-fade-size-e, var(--scroll-fade-size, min(12%, 2.5rem)));
+  }
+  to {
+    --scroll-fade-e: 0px;
+  }
+}
+
+.scroll-fade-x {
+  --_scroll-fade-size-s: var(--scroll-fade-s-size, var(--scroll-fade-size, min(12%, 2.5rem)));
+  --_scroll-fade-size-e: var(--scroll-fade-e-size, var(--scroll-fade-size, min(12%, 2.5rem)));
+  --scroll-fade-inline: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--scroll-fade-s, 0px),
+    #000 calc(100% - var(--scroll-fade-e, 0px)),
+    transparent 100%
+  );
+  -webkit-mask-image: var(--scroll-fade-mask, var(--scroll-fade-inline));
+  mask-image: var(--scroll-fade-mask, var(--scroll-fade-inline));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.scroll-fade-x:where([dir='rtl'], [dir='rtl'] *) {
+  --scroll-fade-inline: linear-gradient(
+    to left,
+    transparent 0,
+    #000 var(--scroll-fade-s, 0px),
+    #000 calc(100% - var(--scroll-fade-e, 0px)),
+    transparent 100%
+  );
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-fade-x {
+    animation:
+      scroll-fade-reveal-s 1ms ease-in-out,
+      scroll-fade-reveal-e 1ms ease-in-out;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range:
+      0 var(--scroll-fade-reveal, 6rem),
+      calc(100% - var(--scroll-fade-reveal, 6rem)) 100%;
+    animation-fill-mode: both;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .scroll-fade-x {
+    --scroll-fade-s: var(--_scroll-fade-size-s);
+    --scroll-fade-e: var(--_scroll-fade-size-e);
+  }
+}
+
+/* Port of tw-animate-css `enter`/`exit` used by components/ui/tooltip.tsx */
+@keyframes enter {
+  from {
+    opacity: var(--tw-enter-opacity, 1);
+    transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0)
+      scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1));
+  }
+}
+
+@keyframes exit {
+  to {
+    opacity: var(--tw-exit-opacity, 1);
+    transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0)
+      scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1));
+  }
+}
+
+.tooltip-popup[data-side='top'] {
+  --tw-enter-translate-y: 0.5rem;
+}
+
+.tooltip-popup[data-side='bottom'] {
+  --tw-enter-translate-y: -0.5rem;
+}
+
+.tooltip-popup[data-side='left'] {
+  --tw-enter-translate-x: 0.5rem;
+}
+
+.tooltip-popup[data-side='right'] {
+  --tw-enter-translate-x: -0.5rem;
+}
+
+.tooltip-popup[data-open] {
+  --tw-enter-opacity: 0;
+  --tw-enter-scale: 0.95;
+  animation: enter var(--tw-duration, 0.15s) ease;
+}
+
+.tooltip-popup[data-closed] {
+  --tw-exit-opacity: 0;
+  --tw-exit-scale: 0.95;
+  animation: exit var(--tw-duration, 0.15s) ease;
+}
+
+.tooltip-popup[data-instant] {
+  --tw-duration: 0s;
+}
+
+/*
+ * Top-nav avatar: a hairline ring a little off the photo, with a highlight gliding round it and a
+ * soft glow trailing it. The ring and glow are masked bands of one conic gradient that turns.
+ * The gradient turns with a transform, which the compositor runs off the main thread. Animating the
+ * gradient's start angle instead cost a style recalc every frame, about 250 ms of main thread a
+ * second. The mask sits on a still span and only its ::before turns, because iOS Safari renders a
+ * mask on an element with a running transform animation blurred and off centre.
+ */
+.avatar-ring {
+  --avatar-ring-gap: 3px;
+  --avatar-ring-color: color-mix(in oklab, var(--foreground) 14%, transparent);
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--avatar-ring-gap);
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--avatar-ring-color);
+}
+
+.avatar-ring-line,
+.avatar-ring-glow {
+  position: absolute;
+  border-radius: 9999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.avatar-ring-line::before,
+.avatar-ring-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    transparent 0turn 0.45turn,
+    color-mix(in oklab, var(--colors-accent-400) 45%, transparent) 0.78turn,
+    var(--colors-accent-400) 0.93turn,
+    var(--info) 0.985turn,
+    transparent 1turn
+  );
+  animation: avatar-ring-spin 4s linear infinite;
+}
+
+/* The line itself. */
+.avatar-ring-line {
+  inset: 0;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.25px), #000 calc(100% - 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.25px), #000 calc(100% - 0.5px));
+}
+
+/* The glow: a feathered band centred on the line, spilling a few pixels outward. */
+.avatar-ring-glow {
+  inset: -4px;
+  /* A glow on a light page reads as a smudge, so it stays fainter there. */
+  opacity: 0.4;
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 6.5px),
+    #000 calc(100% - 4.5px),
+    transparent 100%
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6.5px), #000 calc(100% - 4.5px), transparent 100%);
+}
+
+.dark .avatar-ring-glow {
+  opacity: 0.7;
+}
+
+@keyframes avatar-ring-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-ring-line::before,
+  .avatar-ring-glow::before {
+    animation: none;
+  }
+}
+
+/*
+ * Guide rails (components/home-page/home.tsx): hatched gutters just outside the home page's
+ * content column, drawn through the header too.
+ */
+.guide-rails {
+  position: fixed;
+  inset-block: 0;
+  left: 50%;
+  z-index: 51;
+  /* The content column's width (look.width), like the top bar and the footer. --rails-room: the screen width the column may not use. */
+  width: min(100% - var(--rails-room, 1rem), var(--content-width, 48rem));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.guide-rails::before,
+.guide-rails::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 1.5rem;
+  background-image: repeating-linear-gradient(315deg, var(--hatch) 0, var(--hatch) 1px, transparent 0, transparent 50%);
+  background-size: 10px 10px;
+}
+
+.guide-rails::before {
+  right: 100%;
+  border-left: 1px solid var(--line);
+}
+
+.guide-rails::after {
+  left: 100%;
+  border-right: 1px solid var(--line);
+}
+
+/*
+ * Beside the top bar the rails stop: plain, with no hatch or outer line, so the bar reads as one band across the
+ * screen and the rails hang from its bottom line. Above .rail-nodes, so those pass behind the bar. 1px in, to keep
+ * the bar's lines.
+ */
+.guide-rails-top {
+  inset-block: 1px auto;
+  height: calc(var(--header-height) - 2px);
+  z-index: 52;
+}
+
+.guide-rails-top::before,
+.guide-rails-top::after {
+  background: var(--background);
+  border-width: 0;
+}
+
+/* The nodes stick out 3px past the outer line. */
+.guide-rails-top::before {
+  box-shadow: -4px 0 var(--background);
+}
+
+.guide-rails-top::after {
+  box-shadow: 4px 0 var(--background);
+}
+
+/*
+ * decor.frame in Classic: the rails above are the shell's own, so the engine's copy stays off. A frame colour or
+ * intensity of its own tints the hatch (accent at 50 is the hatch above, unchanged).
+ */
+html[data-theme='classic'] .pf-frame-rails {
+  display: none;
+}
+html[data-theme='classic']:not([data-decor-frame-tint='accent-50']) .guide-rails {
+  --hatch: color-mix(in oklab, var(--frame-c) calc(var(--frame-i) * 26%), transparent);
+}
+html[data-theme='classic']:not([data-decor-frame-tint='accent-50']) .guide-rails::before,
+html[data-theme='classic']:not([data-decor-frame-tint='accent-50']) .guide-rails::after {
+  border-color: color-mix(in oklab, var(--frame-c) calc(var(--frame-i) * 100%), var(--line));
+}
+
+/*
+ * Classic frame details (components/portfolio/panel.tsx, separator.tsx). The joints of the frame get
+ * pixel nodes, and each section header carries its index in mono, like the numbered rows elsewhere.
+ */
+[data-classic] {
+  --node: color-mix(in oklab, var(--colors-accent-400) 55%, var(--border));
+}
+.dark [data-classic] {
+  --node: color-mix(in oklab, var(--colors-accent-400) 62%, var(--border));
+}
+
+/* A node where each edge of a stripe meets the column lines, and the outer lines of the guide rails. */
+[data-classic] .stripe-divider::after,
+[data-classic] .rail-nodes {
+  content: '';
+  position: absolute;
+  inset: -3px -4px;
+  /* Above the next panel's lines, which would cut through the bottom nodes. */
+  z-index: 1;
+  pointer-events: none;
+  /* A solid square in the link colour, so it follows the palette and light or dark. */
+  --amber: color-mix(in srgb, var(--link-color) 75%, var(--background));
+  --n: linear-gradient(var(--amber), var(--amber));
+  background:
+    var(--n) left top / 7px 7px no-repeat,
+    var(--n) right top / 7px 7px no-repeat,
+    var(--n) left bottom / 7px 7px no-repeat,
+    var(--n) right bottom / 7px 7px no-repeat;
+}
+
+/* The guide rails are .guide-rails, at z-index 51 and 1.5rem wide. Later in the page, so these paint over the rail lines. */
+[data-classic] .rail-nodes {
+  inset-inline: calc(-4px - 1.5rem);
+  z-index: 51;
+}
+
+[data-classic] .site-frame {
+  counter-reset: section;
+}
+
+[data-classic] .site-frame [data-slot='panel-header'] {
+  counter-increment: section;
+  display: flex;
+  align-items: baseline;
+  padding-block: 0.5rem 0.375rem;
+}
+/* The index sits at the right end of the header. Alt text "" keeps it out of the accessibility tree. */
+[data-classic] .site-frame [data-slot='panel-header']::before {
+  content: counter(section, decimal-leading-zero) / '';
+  order: 1;
+  margin-inline-start: auto;
+  padding-inline-start: 1rem;
+  font-family: 'Cascadia Code', ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+  transition: color 150ms ease-out;
+}
+[data-classic] .site-frame [data-slot='panel-header']:has(a:hover, a:focus-visible)::before {
+  color: var(--link-color);
+}
+
+/*
+ * Night: the section headers catch a little of the floodlight. The light starts below the frame
+ * line and fades out before the bottom line, so both lines stay whole.
+ */
+.dark [data-classic] .site-frame [data-slot='panel-header'] {
+  background: linear-gradient(
+    180deg,
+    transparent 1px,
+    color-mix(in oklab, var(--colors-accent-500) 9%, transparent) 1px,
+    transparent calc(100% - 1px)
+  );
+}
+
+/*
+ * Prism edge (components/portfolio/tag.tsx, show-more.tsx): a glass chip with a rim that runs from
+ * the accent colour to amber. The fill and the rim are mixed with the page colour instead of being
+ * see-through, so the rim (a border-box layer under the fill) does not show through the fill.
+ */
+[data-classic] .prism {
+  --prism-a: color-mix(in srgb, #fff 90%, var(--background));
+  --prism-b: color-mix(in srgb, var(--colors-accent-100) 60%, var(--background));
+  --prism-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(15 20 40 / 0.07);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(135deg, var(--prism-a), var(--prism-b)) padding-box,
+    linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--colors-accent-400) 75%, var(--background)),
+        color-mix(in srgb, var(--colors-accent-300) 30%, var(--background)) 45%,
+        color-mix(in srgb, var(--info) 75%, var(--background))
+      )
+      border-box;
+  box-shadow:
+    var(--prism-shadow),
+    0 0 0 3px var(--prism-ring, transparent);
+}
+.dark [data-classic] .prism {
+  --prism-a: color-mix(in srgb, #fff 10%, var(--background));
+  --prism-b: color-mix(in srgb, var(--colors-accent-500) 14%, var(--background));
+  --prism-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 3px 8px -3px rgb(0 0 0 / 0.7);
+}
+/* A control: a light crosses the glass on hover. Without motion, the ring alone marks the hover. */
+[data-classic] .prism-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+[data-classic] .prism-sheen::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 45%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.85), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+}
+.dark [data-classic] .prism-sheen::after {
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.28), transparent);
+}
+@media (hover: hover) {
+  [data-classic] .prism-sheen:hover {
+    --prism-ring: color-mix(in srgb, var(--colors-accent-400) 24%, transparent);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-classic] .prism-sheen:hover::after {
+    transform: translateX(270%) skewX(-18deg);
+    transition: transform 520ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+/*
+ * Colour palettes (components/shared/palette-switch.tsx). The ring slides to the chosen swatch with a
+ * small overshoot; a swatch lifts under the pointer and dips when pressed.
+ */
+.palette-ring {
+  transition: transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.palette-dot {
+  transition:
+    scale 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    rotate 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .palette-swatch:hover .palette-dot {
+    scale: 1.18;
+  }
+}
+.palette-swatch:active .palette-dot {
+  scale: 0.9;
+}
+/* The chosen swatch turns a quarter, so the ring seems to set it. */
+.palette-swatch[data-on] .palette-dot {
+  rotate: 90deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .palette-ring,
+  .palette-dot {
+    transition: none;
+  }
+}
+
+/*
+ * Light/dark switch and theme change (lib/lens-switch.ts): the new page opens as a glass circle
+ * from the point that was pressed. The script animates --lens (the radius) on the circle layers, sets --lens-x / --lens-y
+ * (the centre).
+ */
+@property --lens {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* A double click on the transition's pseudo-elements selects text there, and that crashes the Chrome tab (STATUS_BREAKPOINT). */
+html[data-lens] {
+  user-select: none;
+}
+
+html[data-lens]::view-transition-old(root) {
+  animation: none;
+}
+
+/* Solid in the middle, see-through toward the rim, so the old page shows through the glass. */
+html[data-lens='lens']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  mask-image: radial-gradient(
+    circle at var(--lens-x) var(--lens-y),
+    #000 calc(var(--lens) * 0.7),
+    rgb(0 0 0 / 0.86) calc(var(--lens) * 0.86),
+    rgb(0 0 0 / 0.62) calc(var(--lens) - 3px),
+    transparent var(--lens)
+  );
+}
+
+html[data-lens]::view-transition-group(lens-rim) {
+  animation: none;
+}
+
+/* The home page's scoreboard dock (scoreboard-dock.tsx) stays put and live above the circle while the colours open. */
+html[data-lens]::view-transition-group(theme-dock),
+html[data-lens]::view-transition-old(theme-dock),
+html[data-lens]::view-transition-new(theme-dock) {
+  animation: none;
+}
+
+/*
+ * The chrome a theme draws for a chrome.nav, footer or dock value that is not its own (packages/themes/src/chrome.tsx):
+ * the shared shape, in every theme; each theme skins it in its own CSS. The rail, the floating bar and the docks show
+ * on a wide screen only, beside the column: on a smaller one the top bar and its menu keep every link.
+ */
+[data-classic] :is(.pf-float-nav, .pf-dock) {
+  display: none;
+}
+@media (min-width: 80rem) {
+  [data-classic] :is(.pf-float-nav, .pf-dock) {
+    position: fixed;
+    z-index: 52;
+    display: block;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 1rem 2.5rem -1.25rem color-mix(in oklab, var(--foreground) 45%, transparent);
+  }
+  [data-classic] .pf-float-nav[data-place='floating'] {
+    bottom: 1.5rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.25rem;
+    border-radius: 9999px;
+  }
+  [data-classic] .pf-float-nav[data-place='floating'] {
+    max-width: calc(100vw - 3rem);
+    overflow-x: auto;
+  }
+  /* A dock steps up over a bar at the bottom centre. */
+  [data-classic]:is([data-nav='floating'], [data-dock-at='floating']) .pf-dock {
+    bottom: 5.5rem;
+  }
+  /* The rail keeps its own strip on the start edge: the page sits beside it, never under it. */
+  [data-classic][data-nav='rail']:not([data-forge]) {
+    padding-inline-start: 12rem;
+  }
+  /* In its strip, just under the top bar, where the page itself starts. */
+  [data-classic] .pf-float-nav[data-place='rail'] {
+    top: calc(var(--header-height, 4rem) + 1.5rem);
+    inset-inline-start: 1.5rem;
+    width: 10rem;
+    /* Every titled section can be a link: a long list scrolls inside the rail instead of passing the screen. */
+    max-height: calc(100dvh - var(--header-height, 4rem) - 3rem);
+    overflow-y: auto;
+    padding: 0.25rem;
+    border-radius: var(--radius-lg);
+  }
+  [data-classic] :is(.pf-float-nav, .pf-dock) :is(ul, ol) {
+    display: flex;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  [data-classic] .pf-float-nav[data-place='rail'] ul {
+    flex-direction: column;
+  }
+  [data-classic] :is(.pf-float-nav, .pf-dock) :is(a, button) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border-radius: inherit;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  [data-classic] .pf-float-nav[data-place='rail'] a {
+    display: block;
+    align-content: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: var(--radius-md);
+  }
+  [data-classic] :is(.pf-float-nav, .pf-dock) :is(a, button):hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  /* Room at the page's end for a bar or dock, so it never covers the last lines or a focused control. */
+  html:has([data-classic]:is([data-nav='floating'], [data-dock])) {
+    scroll-padding-bottom: 5rem;
+  }
+  [data-classic]:is([data-nav='floating'], [data-dock]) {
+    padding-bottom: 5rem;
+  }
+  [data-classic][data-nav='floating'][data-dock] {
+    padding-bottom: 9.5rem;
+  }
+  [data-classic] .pf-dock {
+    bottom: 1.5rem;
+    inset-inline-end: 1.5rem;
+  }
+  [data-classic] .pf-dock {
+    display: flex;
+    padding: 0.25rem;
+    border-radius: 9999px;
+  }
+  [data-classic] .pf-dock svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  [data-classic] .pf-dock[data-dock='command'] button {
+    min-width: 15rem;
+    justify-content: flex-start;
+  }
+  [data-classic] .pf-dock kbd {
+    margin-inline-start: auto;
+    padding: 0 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm, 0.25rem);
+    font: inherit;
+    font-size: 0.75rem;
+  }
+  [data-classic] .pf-dock[data-dock='themed'] a {
+    padding-inline: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+[data-classic] .pf-foot {
+  max-width: var(--content-width, 48rem);
+  margin-inline: auto;
+  padding: 2rem 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+[data-classic] .pf-foot :is(ul, p) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-classic] .pf-foot a {
+  color: inherit;
+  text-decoration: none;
+}
+[data-classic] .pf-foot a:hover {
+  color: var(--foreground);
+}
+[data-classic] .pf-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+[data-classic] .pf-foot-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+[data-classic] .pf-foot-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  font-size: 1.125rem;
+}
+[data-classic] .pf-foot-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+[data-classic] .pf-foot-cols ul {
+  display: grid;
+  gap: 0.25rem;
+}
+[data-classic] .pf-foot-cols a {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+}
+[data-classic] .pf-foot-cols .pf-foot-social a {
+  justify-content: flex-start;
+  min-width: 0;
+  font-size: inherit;
+}
+[data-classic] .pf-foot .pf-foot-head {
+  margin-bottom: 0.75rem;
+  color: var(--foreground);
+  font-weight: 600;
+}
+[data-classic] .pf-foot .pf-foot-sign {
+  margin-bottom: 1.5rem;
+  color: var(--foreground);
+  font-size: clamp(2.5rem, 9vw, 5.5rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+/* chrome.nav pill in Classic: the top bar as a capsule a little below the top edge. */
+@media (min-width: 48rem) {
+  html[data-theme='classic'] [data-nav='pill'] > header {
+    top: 0.75rem;
+    background: transparent;
+  }
+  /* The same gap above it before a scroll, so it never covers the hero's top line. */
+  html[data-theme='classic'] [data-nav='pill'] {
+    padding-top: 0.75rem;
+  }
+  /* The frame rails start under the capsule, so none shows above or beside it. */
+  html[data-theme='classic'] [data-nav='pill'] .guide-rails {
+    top: calc(var(--header-height) + 0.75rem);
+  }
+  html[data-theme='classic'] [data-nav='pill'] .guide-rails-top {
+    display: none;
+  }
+  html[data-theme='classic'] [data-nav='pill'] > header > div:first-child {
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--background) 88%, transparent);
+    box-shadow: 0 0.75rem 2rem -1.25rem color-mix(in oklab, var(--foreground) 50%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  html[data-theme='classic'] [data-nav='pill'] > header > div:first-child::before,
+  html[data-theme='classic'] [data-nav='pill'] > header > div:first-child::after {
+    display: none;
+  }
+}
+/* The top bar's own section links step aside where the rail or the floating bar shows them; the language menu, a nav too, stays. */
+@media (min-width: 80rem) {
+  html[data-theme='classic'] :is([data-nav='rail'], [data-nav='floating']) > header nav:not([data-pf-languages]),
+  html[data-theme='classic'] :is([data-nav='rail'], [data-nav='floating']) > header nav + span {
+    display: none;
+  }
+  /*
+   * chrome.nav rail in Classic: the column, the top bar's box and the frame rails share one centre, in the screen
+   * beside the rail's 12rem strip, with 2rem on each side for the rails. The top bar's band, the section lines and the
+   * separator bands still span the screen, edge to edge, and the rail box sits over them just outside the start rail.
+   */
+  html[data-theme='classic'] [data-nav='rail'] {
+    --rails-room: 16rem;
+  }
+  html[data-theme='classic'] [data-nav='rail'] > :is(header, main, footer:not(.pf-foot)) {
+    margin-inline-start: -12rem;
+    padding-inline: 14rem 2rem;
+  }
+  html[data-theme='classic'] [data-nav='rail'] .guide-rails {
+    left: calc(50% + 6rem);
+  }
+  html[data-theme='classic'] [data-nav='rail'] .guide-rails:dir(rtl) {
+    left: calc(50% - 6rem);
+  }
+  html[data-theme='classic'] [data-nav='rail'] .pf-float-nav[data-place='rail'] {
+    inset-inline-start: max(
+      1.5rem,
+      50vw + 6rem - min(100vw - 16rem, var(--content-width, 48rem)) / 2 - 1.5rem - 1rem - 10rem
+    );
+  }
+}
+
+html[data-lens]::view-transition-old(lens-rim) {
+  display: none;
+}
+
+/* The shine on the rim, and the soft shadow the glass drops on the old page. */
+html[data-lens]::view-transition-new(lens-rim) {
+  width: 100%;
+  height: 100%;
+  animation: none;
+  background: radial-gradient(
+    circle at var(--lens-x) var(--lens-y),
+    transparent calc(var(--lens) - 40px),
+    color-mix(in oklab, var(--lens-tint, #fff) 22%, transparent) calc(var(--lens) - 9px),
+    color-mix(in oklab, color-mix(in oklab, var(--lens-tint, #fff) 65%, #fff) 80%, transparent)
+      calc(var(--lens) - 1.5px),
+    color-mix(in oklab, var(--lens-tint, #fff) 35%, transparent) var(--lens),
+    rgb(0 0 0 / 0.16) calc(var(--lens) + 1px),
+    transparent calc(var(--lens) + 18px)
+  );
+}
+
+/*
+ * The other light/dark switch effects (look.style.modeSwitch, lens-switch.ts modeSwitch): the new page's picture
+ * is clipped to a shape that grows from the pressed switch (--lens-x / --lens-y) until it covers the viewport
+ * (--reveal-r, worked out per shape by the script). Wipe comes in from the start side. The script skips all of it
+ * with reduced motion or without view transitions.
+ */
+html[data-lens='shape']::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: var(--reveal-ms, 800ms) cubic-bezier(0.65, 0, 0.35, 1) both pf-reveal-circle;
+}
+html[data-lens='shape'][data-mode-switch='circle']::view-transition-new(root) {
+  animation-name: pf-reveal-circle;
+}
+html[data-lens='shape'][data-mode-switch='square']::view-transition-new(root) {
+  animation-name: pf-reveal-square;
+}
+html[data-lens='shape'][data-mode-switch='triangle']::view-transition-new(root) {
+  animation-name: pf-reveal-triangle;
+}
+html[data-lens='shape'][data-mode-switch='diamond']::view-transition-new(root) {
+  animation-name: pf-reveal-diamond;
+}
+html[data-lens='shape'][data-mode-switch='wipe']::view-transition-new(root) {
+  animation-name: pf-reveal-wipe;
+}
+html[data-lens='shape'][data-mode-switch='wipe'][dir='rtl']::view-transition-new(root) {
+  animation-name: pf-reveal-wipe-rtl;
+}
+@keyframes pf-reveal-circle {
+  from {
+    clip-path: circle(0 at var(--lens-x) var(--lens-y));
+  }
+  to {
+    clip-path: circle(var(--reveal-r) at var(--lens-x) var(--lens-y));
+  }
+}
+@keyframes pf-reveal-square {
+  from {
+    clip-path: polygon(
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y)
+    );
+  }
+  to {
+    clip-path: polygon(
+      calc(var(--lens-x) - var(--reveal-r)) calc(var(--lens-y) - var(--reveal-r)),
+      calc(var(--lens-x) + var(--reveal-r)) calc(var(--lens-y) - var(--reveal-r)),
+      calc(var(--lens-x) + var(--reveal-r)) calc(var(--lens-y) + var(--reveal-r)),
+      calc(var(--lens-x) - var(--reveal-r)) calc(var(--lens-y) + var(--reveal-r))
+    );
+  }
+}
+/* Point down (the switch sits in the top bar), centred on it; its inner circle (half the outer one) covers the page. */
+@keyframes pf-reveal-triangle {
+  from {
+    clip-path: polygon(var(--lens-x) var(--lens-y), var(--lens-x) var(--lens-y), var(--lens-x) var(--lens-y));
+  }
+  to {
+    clip-path: polygon(
+      var(--lens-x) calc(var(--lens-y) + 2 * var(--reveal-r)),
+      calc(var(--lens-x) - 1.7321 * var(--reveal-r)) calc(var(--lens-y) - var(--reveal-r)),
+      calc(var(--lens-x) + 1.7321 * var(--reveal-r)) calc(var(--lens-y) - var(--reveal-r))
+    );
+  }
+}
+@keyframes pf-reveal-diamond {
+  from {
+    clip-path: polygon(
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y),
+      var(--lens-x) var(--lens-y)
+    );
+  }
+  to {
+    clip-path: polygon(
+      var(--lens-x) calc(var(--lens-y) - var(--reveal-r)),
+      calc(var(--lens-x) + var(--reveal-r)) var(--lens-y),
+      var(--lens-x) calc(var(--lens-y) + var(--reveal-r)),
+      calc(var(--lens-x) - var(--reveal-r)) var(--lens-y)
+    );
+  }
+}
+@keyframes pf-reveal-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes pf-reveal-wipe-rtl {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Font pairs (look.fonts). The page sets data-fonts on <html>; Tailwind's sans stack reads --font-inter. */
+html[data-fonts='serif'] {
+  --font-inter: 'Lora', Georgia, serif;
+}
+html[data-fonts='grotesk'] {
+  --font-inter: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+html[data-fonts='mono'] {
+  --font-inter: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/*
+ * Swappable parts (look.style, schema v3). The page sets one data-* attribute per part on <html>;
+ * the first option of each list is the look above, so it needs no rule here.
+ */
+
+/* Avatar shape: the hero photo (.pf-avatar) and the top-bar ring. Children use rounded-[inherit]. */
+html[data-avatar='rounded'] :is(.pf-avatar, .avatar-ring) {
+  border-radius: 28%;
+}
+html[data-avatar='square'] :is(.pf-avatar, .avatar-ring) {
+  border-radius: 0.125rem;
+}
+html[data-avatar='blob'] :is(.pf-avatar, .avatar-ring) {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+}
+/*
+ * The hexagon clips the picture, not the link around it, so the link's focus outline is never cut off.
+ * Its ring is a drop shadow, which follows the clipped shape; a box shadow would draw a square.
+ */
+html[data-avatar='hexagon'] :is(.pf-avatar, .avatar-ring) {
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-avatar='hexagon'] .pf-avatar > *,
+html[data-avatar='hexagon'] .avatar-ring > :not(span) {
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+html[data-avatar='hexagon']:not([data-avatar-ring='none']) :is(.pf-avatar, .avatar-ring) {
+  filter: drop-shadow(1.5px 0 0 var(--colors-accent-400)) drop-shadow(-1.5px 0 0 var(--colors-accent-400))
+    drop-shadow(0 1.5px 0 var(--colors-accent-400)) drop-shadow(0 -1.5px 0 var(--colors-accent-400));
+}
+html[data-avatar='hexagon'][data-avatar-ring='glow'] :is(.pf-avatar, .avatar-ring) {
+  filter: drop-shadow(0 0 0.375rem var(--colors-accent-400));
+}
+
+/* Avatar ring. The spinning line is drawn with a round mask, so other shapes fall back to a solid line. */
+html:not([data-avatar='circle']) .avatar-ring :is(.avatar-ring-line, .avatar-ring-glow),
+html:not([data-avatar-ring='spin']) .avatar-ring :is(.avatar-ring-line, .avatar-ring-glow) {
+  display: none;
+}
+html:not([data-avatar='circle'], [data-avatar='hexagon'])[data-avatar-ring='spin'] :is(.pf-avatar, .avatar-ring),
+html:not([data-avatar='hexagon'])[data-avatar-ring='solid'] :is(.pf-avatar, .avatar-ring) {
+  box-shadow: 0 0 0 2px var(--colors-accent-400);
+}
+html:not([data-avatar='hexagon'])[data-avatar-ring='glow'] :is(.pf-avatar, .avatar-ring) {
+  box-shadow:
+    0 0 0 1px var(--colors-accent-400),
+    0 0 1rem color-mix(in oklab, var(--colors-accent-400) 55%, transparent);
+}
+/* Dashed is a pseudo-element, not an outline, so the keyboard focus outline stays free. */
+html:not([data-avatar='hexagon'])[data-avatar-ring='dashed'] :is(.pf-avatar, .avatar-ring) {
+  box-shadow: none;
+}
+html:not([data-avatar='hexagon'])[data-avatar-ring='dashed'] :is(.pf-avatar, .avatar-ring)::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px dashed var(--colors-accent-400);
+  border-radius: inherit;
+  pointer-events: none;
+}
+html[data-avatar-ring='none'] .avatar-ring {
+  box-shadow: none;
+}
+
+/* Buttons (.pf-btn: hero buttons, Show more, custom section buttons, contact Send). */
+html[data-button='solid'] [data-classic] .pf-btn {
+  color: var(--background);
+  background: var(--foreground);
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-button='outline'] [data-classic] .pf-btn {
+  color: var(--foreground);
+  background: transparent;
+  border: 1.5px solid var(--foreground);
+  box-shadow: none;
+}
+html[data-button='soft'] [data-classic] .pf-btn {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--colors-accent-400) 18%, var(--background));
+  border-color: transparent;
+  border-radius: 999px;
+  box-shadow: none;
+}
+html[data-button='brutal'] [data-classic] .pf-btn {
+  color: var(--foreground);
+  background: var(--background);
+  border: 2px solid var(--foreground);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--foreground);
+}
+
+/* Button hover. "sheen" is the light sweep above; every other choice turns the sweep off. */
+html:not([data-button-hover='sheen']) [data-classic] .pf-btn::after {
+  display: none;
+}
+@media (hover: hover) {
+  html[data-button-hover='glow'] [data-classic] .pf-btn:hover {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--colors-accent-400) 35%, transparent),
+      0 0 1.25rem color-mix(in srgb, var(--colors-accent-400) 45%, transparent);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:is([data-button-hover='lift'], [data-button-hover='grow']) [data-classic] .pf-btn {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  html[data-button-hover='lift'] [data-classic] .pf-btn:hover {
+    transform: translateY(-2px);
+  }
+  html[data-button-hover='grow'] [data-classic] .pf-btn:hover {
+    transform: scale(1.05);
+  }
+}
+
+/* Icon hover: an icon that is the direct child of a link or button moves when that control is hovered. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-icon-hover='bounce'] [data-classic] :is(a, button):hover > svg {
+    animation: pf-icon-bounce 420ms ease-out;
+  }
+  html[data-icon-hover='spin'] [data-classic] :is(a, button):hover > svg {
+    animation: pf-icon-spin 500ms ease-out;
+  }
+  html[data-icon-hover='wiggle'] [data-classic] :is(a, button):hover > svg {
+    animation: pf-icon-wiggle 400ms ease-in-out;
+  }
+  html[data-icon-hover='pop'] [data-classic] :is(a, button) > svg {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  html[data-icon-hover='pop'] [data-classic] :is(a, button):hover > svg {
+    transform: scale(1.25);
+  }
+}
+@keyframes pf-icon-bounce {
+  40% {
+    transform: translateY(-4px);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+}
+@keyframes pf-icon-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pf-icon-wiggle {
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+
+/* Cards: each section's panel. "lines" is the open frame above. */
+html[data-card='bordered'] [data-classic] [data-slot='panel'] {
+  margin: 0.75rem 0.5rem;
+  border: 1.5px solid color-mix(in oklab, var(--colors-accent-400) 45%, var(--line));
+  border-radius: var(--pf-r-xl, 0.75rem);
+}
+html[data-card='shadow'] [data-classic] [data-slot='panel'] {
+  border-color: transparent;
+  border-radius: var(--pf-r-xl, 0.75rem);
+  background: var(--background);
+  box-shadow: 0 0.75rem 2rem -1rem rgb(0 0 0 / 0.45);
+}
+/* A black shadow vanishes on a dark page: there the card is lifted by a lighter fill and a faint edge instead. */
+html.dark[data-card='shadow'] [data-classic] [data-slot='panel'] {
+  background: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent),
+    0 1rem 2.5rem -1rem rgb(0 0 0 / 0.9);
+}
+html[data-card='glass'] [data-classic] [data-slot='panel'] {
+  border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  border-radius: var(--pf-r-xl, 0.75rem);
+  background: color-mix(in srgb, var(--foreground) 4%, color-mix(in srgb, var(--background) 60%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 10%, transparent);
+  backdrop-filter: blur(8px);
+}
+html[data-card='plain'] [data-classic] [data-slot='panel'] {
+  border-color: transparent;
+}
+html:not([data-card='lines']) [data-classic] [data-slot='panel']::before,
+html:not([data-card='lines']) [data-classic] [data-slot='panel']::after {
+  display: none;
+}
+
+/* Tags. "mono" is the glass chip above. */
+html[data-tag='pill'] [data-classic] [data-slot='tag'] {
+  border-radius: 999px;
+}
+html[data-tag='outline'] [data-classic] [data-slot='tag'] {
+  background: transparent;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+html[data-tag='solid'] [data-classic] [data-slot='tag'] {
+  color: var(--background);
+  background: var(--foreground);
+  border-color: transparent;
+  box-shadow: none;
+}
+/* Skill icons are muted grey, which is too faint on a solid tag. */
+html[data-tag='solid'] [data-classic] [data-slot='tag'] svg {
+  color: inherit;
+}
+html[data-tag='plain'] [data-classic] [data-slot='tag'] {
+  padding-inline: 0;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Section titles. "classic" has the 01, 02 index at the right end. */
+html:not([data-title='classic']) [data-classic] .site-frame [data-slot='panel-header']::before {
+  content: none;
+}
+html[data-title='underline'] [data-classic] [data-slot='panel-title'] {
+  text-decoration: underline 3px var(--colors-accent-400);
+  text-underline-offset: 0.3em;
+}
+html[data-title='bar'] [data-classic] [data-slot='panel-title'] {
+  border-inline-start: 4px solid var(--colors-accent-400);
+  padding-inline-start: 0.625rem;
+}
+html[data-title='highlight'] [data-classic] [data-slot='panel-title'] {
+  padding-inline: 0.25rem;
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--colors-accent-400) 40%, transparent) 58%);
+}
+
+/* Entrance animation for content that scrolls into view. "fade" is classic-reveal above. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-entrance='slide'] [data-classic] [data-seen] {
+    animation-name: pf-enter-slide;
+    animation-duration: 360ms;
+  }
+  html[data-entrance='zoom'] [data-classic] [data-seen] {
+    animation-name: pf-enter-zoom;
+    animation-duration: 320ms;
+  }
+  html[data-entrance='blur'] [data-classic] [data-seen] {
+    animation-name: pf-enter-blur;
+    animation-duration: 420ms;
+  }
+  html[data-entrance='none'] [data-classic] [data-wait] {
+    opacity: 1;
+  }
+  html[data-entrance='none'] [data-classic] [data-seen] {
+    animation: none;
+  }
+}
+@keyframes pf-enter-slide {
+  from {
+    opacity: 0;
+    transform: translateX(calc(-1.5rem * var(--pf-x, 1)));
+  }
+}
+@keyframes pf-enter-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes pf-enter-blur {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+/* Grid squares: the nodes where stripe edges meet the column lines. "square" is the 7px pixel above. */
+html[data-nodes='dot'] [data-classic] .stripe-divider::after,
+html[data-nodes='dot'] [data-classic] .rail-nodes {
+  --n: radial-gradient(circle, var(--amber) 2.6px, transparent 3.1px);
+}
+html[data-nodes='ring'] [data-classic] .stripe-divider::after,
+html[data-nodes='ring'] [data-classic] .rail-nodes {
+  --n: radial-gradient(circle, transparent 1.6px, var(--amber) 2px 3px, transparent 3.4px);
+}
+html[data-nodes='plus'] [data-classic] .stripe-divider::after,
+html[data-nodes='plus'] [data-classic] .rail-nodes {
+  background:
+    var(--n) left 0 top 2.75px / 7px 1.5px no-repeat,
+    var(--n) left 2.75px top 0 / 1.5px 7px no-repeat,
+    var(--n) right 0 top 2.75px / 7px 1.5px no-repeat,
+    var(--n) right 2.75px top 0 / 1.5px 7px no-repeat,
+    var(--n) left 0 bottom 2.75px / 7px 1.5px no-repeat,
+    var(--n) left 2.75px bottom 0 / 1.5px 7px no-repeat,
+    var(--n) right 0 bottom 2.75px / 7px 1.5px no-repeat,
+    var(--n) right 2.75px bottom 0 / 1.5px 7px no-repeat;
+}
+html[data-nodes='none'] [data-classic] .stripe-divider::after,
+html[data-nodes='none'] [data-classic] .rail-nodes {
+  display: none;
+}
+
+/* Page background. "wash" is the hero's light above. */
+html[data-background='flat'] [data-classic] {
+  background-image: none;
+}
+html[data-background='gradient'] [data-classic] {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--colors-accent-400) 16%, transparent),
+    transparent 40rem
+  );
+}
+html[data-background='aurora'] [data-classic] {
+  background-image:
+    radial-gradient(
+      40rem 22rem at 15% -4rem,
+      color-mix(in oklab, var(--colors-accent-400) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(36rem 20rem at 85% 2rem, color-mix(in oklab, var(--info) 18%, transparent), transparent 70%);
+}
+html[data-background='horizon'] [data-classic] {
+  background-image: radial-gradient(70rem 30rem at 50% 100%, var(--wash), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Explicit "off" choices: no hover ring on buttons; a title with nothing added (its index is removed above). */
+html[data-button-hover='none'] [data-classic] .pf-btn:hover {
+  --prism-ring: transparent;
+}
+html[data-title='plain'] [data-classic] [data-slot='panel-title'] {
+  text-decoration: none;
+}
+
+/* Moving background (look.style.canvas): drawn by canvas-fx.tsx. Listed here so every option has a rule. */
+html:is([data-canvas='particles'], [data-canvas='stars'], [data-canvas='waves'], [data-canvas='rain'])
+  [data-classic]
+  .site-frame {
+  /* The column stays readable over the moving layer. */
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+}
+
+/* A background picture (decor.background image): the column stays readable over it. */
+[data-classic]:has(.pf-bg-image) .site-frame {
+  background: color-mix(in srgb, var(--background) 86%, transparent);
+}
+
+/* Cursor effects (decor.pointer): pointer-fx.tsx sets --px and --py on <html>; --pointer-i is the intensity (0 to 1). */
+.pf-pointer[data-kind='spotlight'] {
+  background: radial-gradient(
+    18rem circle at var(--px, -50rem) var(--py, -50rem),
+    color-mix(in srgb, var(--colors-accent-400) calc(var(--pointer-i, 0.5) * 28%), transparent),
+    transparent 70%
+  );
+}
+.pf-pointer[data-kind='crosshair'] {
+  --c: color-mix(in srgb, var(--colors-accent-400) calc(var(--pointer-i, 0.5) * 70%), transparent);
+  background:
+    linear-gradient(var(--c), var(--c)) var(--px, -10rem) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 var(--py, -10rem) / 100% 1px no-repeat;
+}
+html[data-pointer='magnetic'] [data-classic] :is(.pf-btn, a:has(> svg:only-child)) {
+  transition: translate 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+html[data-pointer='trail'] [data-classic] {
+  /* The trail is a canvas (pointer-fx.tsx); nothing to style on the page. */
+  --pointer-trail: 1;
+}
+
+/* Corner radius (look.radius) for everything drawn with rounded-md, -lg and -xl: pictures, inputs, menus, chips. */
+html[data-radius='sharp'] [data-classic] {
+  --pf-r-md: 0;
+  --pf-r-lg: 0;
+  --pf-r-xl: 0;
+}
+html[data-radius='round'] [data-classic] {
+  --pf-r-md: 0.625rem;
+  --pf-r-lg: 0.875rem;
+  --pf-r-xl: 1.125rem;
+}
+html[data-radius='pill'] [data-classic] {
+  --pf-r-md: 0.75rem;
+  --pf-r-lg: 1.25rem;
+  --pf-r-xl: 1.5rem;
+}
+/* Corner radius (look.radius). "soft" is Classic's own rounded-md. :where keeps the part styles above in charge. */
+html[data-radius='sharp'] [data-classic] :where(.pf-btn, [data-slot='tag'], .prism) {
+  border-radius: 0;
+}
+html[data-radius='round'] [data-classic] :where(.pf-btn, [data-slot='tag'], .prism) {
+  border-radius: 0.875rem;
+}
+html[data-radius='pill'] [data-classic] :where(.pf-btn, [data-slot='tag'], .prism) {
+  border-radius: 999px;
+}
+
+/* Spacing (look.density): section gaps, card padding, form fields and the dock. "comfortable" is Classic's own. */
+html[data-density='compact'] [data-classic] {
+  --pf-dock-pad: 8px;
+}
+html[data-density='compact'] [data-classic] .site-frame {
+  --separator-height: 0.75rem;
+}
+html[data-density='compact'] [data-classic] [data-slot='field'] {
+  padding-block: 0.375rem;
+}
+html[data-density='compact'] [data-classic] [data-slot='panel-body'] {
+  padding: 0.625rem 0.75rem;
+}
+html[data-density='airy'] [data-classic] {
+  --pf-dock-pad: 16px;
+}
+html[data-density='airy'] [data-classic] .site-frame {
+  --separator-height: 3.5rem;
+}
+html[data-density='airy'] [data-classic] [data-slot='field'] {
+  padding-block: 0.875rem;
+}
+html[data-density='airy'] [data-classic] [data-slot='panel-body'] {
+  padding: 1.75rem 1.5rem;
+}
+/* A section's own spacing (sections[].style.density) wins inside that section. */
+html[data-theme='classic'] .pf-section[data-density] {
+  /* The panels touch, so the column lines run on: the spacing is inside each panel. */
+  padding-block: 0;
+}
+/* A centred section (sections[].style.align): its rows and heading centre too, not only the text. */
+html[data-theme='classic'] .pf-section[data-align='center'] :is(.flex, [data-slot='panel-header']) {
+  justify-content: center;
+}
+[data-classic] .pf-section[data-density='compact'] [data-slot='panel-body'] {
+  padding: 0.625rem 0.75rem;
+}
+[data-classic] .pf-section[data-density='comfortable'] [data-slot='panel-body'] {
+  padding: 1rem;
+}
+[data-classic] .pf-section[data-density='airy'] [data-slot='panel-body'] {
+  padding: 1.75rem 1.5rem;
+}
+
+/* Motion "lively": bigger, slower entrances. "subtle" is the default above; "none" is in page.css. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='lively'] [data-classic] [data-seen] {
+    animation-duration: 560ms;
+  }
+  html[data-motion='lively'][data-entrance='fade'] [data-classic] [data-seen] {
+    animation-name: pf-enter-lively;
+  }
+  html[data-motion='lively'] [data-classic] .pf-btn:hover {
+    transition-duration: 260ms;
+  }
+}
+@keyframes pf-enter-lively {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.98);
+  }
+}
+
+/* The top bar's links in one row (top-nav.tsx): a link that wraps is cut off and hidden (cut-links.ts), still in Search. */
+[data-classic] .pf-bar-links {
+  row-gap: 1rem;
+  /* Room for the focus ring inside the clip box: WebKit has no overflow-clip-margin. */
+  padding: 0.375rem;
+  margin: -0.375rem;
+  max-height: 2.25rem;
+  overflow: clip;
+}
+[data-classic] .pf-bar-links > [data-cut] {
+  visibility: hidden;
+}

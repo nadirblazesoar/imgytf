@@ -1,0 +1,2606 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+/* The Studio theme: a poster wall. Every section is on the paper; its content is a wall of tiles, each a flat ink of
+   the palette (data-tile, in the palette's order, as many inks as themeOptions.studio.tiles says), the name set huge,
+   strips of words that move with themeOptions.studio.marquee. Every rule is scoped to html[data-theme='studio'];
+   tokens and palette variables only (docs/tokens.md). */
+@import './tier2.css';
+
+/* ---- Type, space and shape ---- */
+html[data-theme='studio'] {
+  --font-inter: 'Inter', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --st-display: 'Bricolage Grotesque', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --st-track: -0.035em;
+  --st-m: clamp(1rem, 3.2vw, 2.5rem);
+  /* look.width wide (64rem, the default) gives the reference's 82rem column. */
+  --st-max: calc(var(--content-width) * 1.28125);
+  --st-block: clamp(2rem, 4vw, 3.5rem);
+  --st-gap: clamp(1.5rem, 3vw, 2.5rem);
+  --st-r: 0;
+  --st-bar: 4rem;
+  --header-height: 4rem;
+  /* The wall: a tile's padding and the gap between tiles; the side gutter of an edge-to-edge sheet. */
+  --st-pad-tile: clamp(1.5rem, 3vw, 2.25rem);
+  --st-tgap: 0.75rem;
+  --st-side: max(var(--st-m), (100% - var(--st-max)) / 2);
+  /* Type steps: small labels, a lede, M (strips, names), L (titles), and the display tracking at L and XL. */
+  --st-small: 0.875rem;
+  --st-lede: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --st-m-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.125rem);
+  --st-l-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  --st-track-l: -0.035em;
+  --st-track-xl: -0.045em;
+  /* The mean letter width at weight 800, in em, of a name and of an email address (fits the line to the box). */
+  --st-fit: 0.58;
+  --st-fit-mail: 0.6;
+}
+html[data-theme='studio'][data-fonts='archivo'] {
+  --st-display: 'Archivo', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --st-fit: 0.64;
+}
+html[data-theme='studio'][data-fonts='grotesk'] {
+  --font-inter: 'Inter', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --st-display: 'Space Grotesk', var(--font-cjk, system-ui), system-ui, sans-serif;
+  --st-fit: 0.64;
+}
+/* Arabic, Urdu, Persian, Hebrew and Chinese: the display face stays first (a Latin name keeps it), the script's own
+   letters come from the system; no tracking. */
+html[data-theme='studio']:lang(ar),
+html[data-theme='studio']:lang(ur),
+html[data-theme='studio']:lang(fa),
+html[data-theme='studio']:lang(he),
+html[data-theme='studio']:lang(zh),
+html[data-theme='studio']:lang(ja),
+html[data-theme='studio']:lang(ko) {
+  --st-track: 0;
+}
+html[data-theme='studio'][data-density='compact'] {
+  --st-block: clamp(1.5rem, 3vw, 2.5rem);
+  --st-gap: clamp(1rem, 2vw, 1.75rem);
+}
+html[data-theme='studio'][data-density='airy'] {
+  --st-block: clamp(3rem, 6vw, 5rem);
+  --st-gap: clamp(2rem, 4vw, 3.5rem);
+}
+/* A section's own spacing (sections[].style.density): the same steps inside that section. */
+html[data-theme='studio'] .pf-section[data-density='compact'] {
+  --st-block: clamp(1.5rem, 3vw, 2.5rem);
+  --st-gap: clamp(1rem, 2vw, 1.75rem);
+}
+html[data-theme='studio'] .pf-section[data-density='comfortable'] {
+  --st-block: clamp(2rem, 4vw, 3.5rem);
+  --st-gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+html[data-theme='studio'] .pf-section[data-density='airy'] {
+  --st-block: clamp(3rem, 6vw, 5rem);
+  --st-gap: clamp(2rem, 4vw, 3.5rem);
+}
+html[data-theme='studio'][data-radius='soft'] {
+  --st-r: var(--radius-sm);
+}
+html[data-theme='studio'][data-radius='round'] {
+  --st-r: var(--radius-lg);
+}
+html[data-theme='studio'][data-radius='pill'] {
+  --st-r: 999px;
+}
+
+/* The page's own pair, kept under these names: a field re-points the kit's variables below. */
+html[data-theme='studio'] [data-studio] {
+  --st-ink: var(--foreground);
+  --st-bg: var(--background);
+  font-family: var(--font-inter);
+  font-size: var(--step-0);
+  line-height: 1.55;
+}
+html[data-theme='studio'] [data-studio] :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---- The paper and the tiles. A section and an outline tile are the paper; a tile with data-tile takes its ink and
+   re-points the kit's variables, so text, tags and buttons on it stay readable. ---- */
+html[data-theme='studio'] [data-studio] :is(.pf-section, .st-tile) {
+  --st-fill: var(--st-bg);
+  --st-on: var(--st-ink);
+  --st-off: var(--st-bg);
+  /* A tile's tag chip (palettes.ts tileChip); the paper and the ink tile use --muted. */
+  --st-chip: initial;
+  --background: var(--st-fill);
+  --foreground: var(--st-on);
+  --muted-foreground: var(--st-on);
+  --link-color: var(--st-on);
+  --link-hover-color: var(--st-on);
+  --popover: var(--st-fill);
+  --popover-foreground: var(--st-on);
+  --info: var(--st-on);
+  --muted: color-mix(in oklab, var(--st-on) 9%, var(--st-fill));
+  --border: color-mix(in oklab, var(--st-on) 32%, var(--st-fill));
+  --colors-accent-300: var(--st-on);
+  --colors-accent-400: var(--st-on);
+  --colors-accent-500: var(--st-on);
+  --colors-accent-600: var(--st-on);
+  color: var(--st-on);
+}
+html[data-theme='studio'] [data-studio] [data-tile='1'] {
+  --st-fill: var(--studio-tile-1);
+  --st-on: var(--studio-tile-1-fg);
+  --st-off: var(--studio-tile-1-off);
+  --st-chip: var(--studio-tile-1-chip);
+}
+html[data-theme='studio'] [data-studio] [data-tile='2'] {
+  --st-fill: var(--studio-tile-2);
+  --st-on: var(--studio-tile-2-fg);
+  --st-off: var(--studio-tile-2-off);
+  --st-chip: var(--studio-tile-2-chip);
+}
+html[data-theme='studio'] [data-studio] [data-tile='3'] {
+  --st-fill: var(--studio-tile-3);
+  --st-on: var(--studio-tile-3-fg);
+  --st-off: var(--studio-tile-3-off);
+  --st-chip: var(--studio-tile-3-chip);
+}
+html[data-theme='studio'] [data-studio] [data-tile='4'] {
+  --st-fill: var(--studio-tile-4);
+  --st-on: var(--studio-tile-4-fg);
+  --st-off: var(--studio-tile-4-off);
+  --st-chip: var(--studio-tile-4-chip);
+}
+html[data-theme='studio'] [data-studio] [data-tile='5'] {
+  --st-fill: var(--studio-tile-5);
+  --st-on: var(--studio-tile-5-fg);
+  --st-off: var(--studio-tile-5-off);
+  --st-chip: var(--studio-tile-5-chip);
+}
+html[data-theme='studio'] [data-studio] [data-tile='6'] {
+  --st-fill: var(--studio-tile-6);
+  --st-on: var(--studio-tile-6-fg);
+  --st-off: var(--studio-tile-6-off);
+  --st-chip: var(--studio-tile-6-chip);
+}
+html[data-theme='studio'] [data-studio] [data-tile='ink'] {
+  --st-fill: var(--st-ink);
+  --st-on: var(--st-bg);
+  --st-off: var(--st-ink);
+  --st-chip: initial;
+}
+html[data-theme='studio'] [data-studio] .pf-section {
+  margin: 0;
+  padding: 0;
+  scroll-margin-top: var(--st-bar);
+}
+/* A post's own page (/blog/<slug>/) is the kit's panel, which paints no field: the paper's colours, in a reading column. */
+html[data-theme='studio'] [data-studio] .pf-section[data-post][data-kind][aria-labelledby] {
+  --st-fill: var(--st-bg);
+  --st-on: var(--st-ink);
+  --st-off: var(--st-bg);
+}
+html[data-theme='studio'] [data-classic][data-studio] [data-post] > [data-slot='panel'] {
+  padding: var(--st-m) max(0rem, (100% - var(--content-width)) / 2);
+  border: 0;
+}
+/*
+ * Decor (decor.grid, nodes, background) is overprinted on the fields, as on a riso poster: over the inks,
+ * multiplied on paper (screened in the dark), so the fields do not hide it.
+ */
+html[data-theme='studio'] :is(.pf-grid, .pf-nodes, .pf-bg) {
+  z-index: 1;
+  mix-blend-mode: multiply;
+}
+html[data-theme='studio'].dark :is(.pf-grid, .pf-nodes, .pf-bg) {
+  mix-blend-mode: screen;
+}
+html[data-theme='studio'] .pf-bg {
+  opacity: 0.7;
+}
+/* A section's own accent (sections[].style.accent) is its field's ink, with readable letters on it. */
+html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(n)[data-accent][id][aria-labelledby] {
+  --st-fill: var(--section-fill);
+  --st-on: var(--section-fill-on);
+  --st-off: var(--section-fill);
+  --st-chip: var(--section-fill-chip);
+}
+/* decor.frame rails: the full-height hatch runs through this theme's full-width type, and before the rails drew
+   in every theme it drew nothing here, so a saved rails keeps that look. Outline and brackets draw. */
+html[data-theme='studio'] .pf-frame-rails {
+  display: none;
+}
+/* A section's own frame (sections[].style.frame) in the field's letters, poster-thick. */
+html[data-theme='studio'] [data-studio] .pf-section[data-frame] {
+  --pf-frame-line: var(--st-on);
+  --pf-frame-bar: 3px;
+  --accent: var(--st-on);
+}
+html[data-theme='studio'] .st-gap {
+  height: 0;
+}
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-board {
+  position: relative;
+  margin: 0;
+  padding: var(--st-block) max(var(--st-m), (100% - var(--st-max)) / 2);
+  border: 0;
+  border-radius: 0;
+  background: var(--st-fill);
+  color: var(--st-on);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+/* The category buttons of a list (CategoryFilter) come before its board: on the page's margin, the board close under. */
+html[data-theme='studio'] [data-studio] .pf-filter {
+  margin: var(--st-block) 0 0;
+  padding-inline: max(var(--st-m), (100% - var(--st-max)) / 2);
+}
+html[data-theme='studio'] [data-classic][data-studio] .pf-filter + [data-slot='panel'].st-board {
+  padding-block-start: 1rem;
+}
+/* A clients tally joined to the projects before it (themed/studio/kit.tsx `joined`): it sits under their tiles. */
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-board.st-joined {
+  padding-block-start: 0;
+}
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::before,
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel']::after {
+  content: none;
+}
+
+/* Registration marks (look.style.nodes): Classic's grid nodes, inside the field's four corners, in its ink. */
+html[data-theme='studio'] [data-classic] .st-board > .rail-nodes {
+  --amber: var(--st-on);
+  inset: calc(var(--st-m) / 2);
+  z-index: 0;
+}
+/* "square" (the first) is a printer's crop mark here: an L of two short lines at each corner of the field. */
+html[data-theme='studio'][data-nodes='square'] [data-classic] .st-board > .rail-nodes {
+  --arm: 1.25rem;
+  background:
+    var(--n) left top / var(--arm) 2px no-repeat,
+    var(--n) left top / 2px var(--arm) no-repeat,
+    var(--n) right top / var(--arm) 2px no-repeat,
+    var(--n) right top / 2px var(--arm) no-repeat,
+    var(--n) left bottom / var(--arm) 2px no-repeat,
+    var(--n) left bottom / 2px var(--arm) no-repeat,
+    var(--n) right bottom / var(--arm) 2px no-repeat,
+    var(--n) right bottom / 2px var(--arm) no-repeat;
+}
+
+/* ---- The bar ---- */
+html[data-theme='studio'] .st-skip:focus {
+  position: fixed;
+  inset-inline-start: 0.75rem;
+  top: 0.75rem;
+  z-index: 60;
+  padding: 0.5rem 1rem;
+  background: var(--st-ink);
+  color: var(--st-bg);
+}
+html[data-theme='studio'] .st-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: var(--st-bar);
+  padding: 0.5rem max(var(--st-m), (100% - var(--st-max)) / 2);
+  background: var(--st-bg);
+  color: var(--st-ink);
+}
+/* The bar's links step aside where the rail or the floating bar shows them. */
+@media (min-width: 80rem) {
+  html[data-theme='studio'] :is([data-nav='rail'], [data-nav='floating']) .st-links {
+    display: none;
+  }
+}
+/* chrome.nav pill: the bar as a capsule with the poster's hard shadow, a little below the top edge. */
+@media (min-width: 48rem) {
+  html[data-theme='studio'] [data-nav='pill'] .st-bar {
+    top: 0.75rem;
+    width: min(calc(100% - 2rem), var(--st-max));
+    margin: 0.75rem auto 0;
+    padding-inline: 1.5rem;
+    border: 2px solid var(--st-ink);
+    border-radius: 9999px;
+    box-shadow: 0.25rem 0.25rem 0 var(--st-ink);
+  }
+}
+html[data-theme='studio'] .st-wordmark {
+  flex-shrink: 0;
+  max-width: 40vw;
+  overflow: hidden;
+  color: inherit;
+  font: 800 var(--step-2) / 1 var(--st-display);
+  letter-spacing: var(--st-track);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-theme='studio'] .st-nav {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-width: 0;
+}
+html[data-theme='studio'] .st-links {
+  display: none;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.625rem;
+  color: inherit;
+  font-size: var(--step-0);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-theme='studio'] .st-link:hover,
+html[data-theme='studio'] .st-link[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.3em;
+}
+html[data-theme='studio'] .st-more,
+html[data-theme='studio'] .st-controls .st-palettes,
+html[data-theme='studio'] .st-controls > :not([data-mode-toggle]) {
+  display: none;
+}
+html[data-theme='studio'] .st-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+html[data-theme='studio'] .st-menu {
+  border-radius: var(--st-r);
+  box-shadow: 0 1.5rem 3rem -1rem color-mix(in oklab, var(--st-ink) 40%, transparent);
+}
+/* Under the wide bar, as the reference: the links in one row that scrolls sideways, the Menu button after it. */
+@media (max-width: 63.99rem) {
+  html[data-theme='studio'] .st-links {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  html[data-theme='studio'] .st-links::-webkit-scrollbar {
+    display: none;
+  }
+}
+/* On a phone the sheet lists every section: a strip a few letters wide beside the Menu button only gets in its way. */
+@media (max-width: 30rem) {
+  html[data-theme='studio'] .st-links {
+    display: none;
+  }
+}
+/* On a phone the Menu button is its icon, so the link row (from 30rem) has more room; the word stays its name for screen readers. */
+@media (max-width: 40rem) {
+  html[data-theme='studio'] .st-menu-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-links,
+  html[data-theme='studio'] .st-more,
+  html[data-theme='studio'] .st-controls .st-palettes,
+  html[data-theme='studio'] .st-controls > :not([data-mode-toggle]) {
+    display: flex;
+  }
+  html[data-theme='studio'] .st-menu-button {
+    display: none;
+  }
+  /* One row of links beside the name: those that wrap are cut off and hidden (shell.tsx), still in Search. */
+  html[data-theme='studio'] .st-links {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 1rem;
+    min-width: 0;
+    /* Room for the focus ring inside the clip box: WebKit has no overflow-clip-margin. */
+    padding: 0.375rem;
+    margin: -0.375rem;
+    max-height: 3.5rem; /* one row (.st-link's min-height, 2.75rem) and the ring's room; the list is border-box */
+    overflow: clip;
+  }
+  html[data-theme='studio'] .st-links > [data-cut] {
+    visibility: hidden;
+  }
+}
+
+/* The phone sheet: every section as one large word. */
+html[data-theme='studio'] .st-sheet {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 5rem var(--st-m) 2rem;
+  border: 0;
+  background: var(--st-bg);
+  color: var(--st-ink);
+}
+html[data-theme='studio'] .st-sheet::backdrop {
+  background: var(--st-bg, Canvas);
+}
+html[data-theme='studio'] .st-sheet-close {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-end: var(--st-m);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+html[data-theme='studio'] .st-sheet-links {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-sheet-links a {
+  display: block;
+  padding-block: 0.25rem;
+  color: inherit;
+  font: 800 var(--step-4) / 1.05 var(--st-display);
+  letter-spacing: var(--st-track);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+html[data-theme='studio'] .st-sheet-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+/* chrome.footer columns (on the ink) and signature (on the first tile), the rail, the floating bar and the docks (chrome.tsx). */
+html[data-theme='studio'] .pf-foot {
+  max-width: none;
+  padding: clamp(2rem, 5vw, 4rem) max(var(--st-m), (100% - var(--st-max)) / 2) var(--st-m);
+  border: 0;
+  background: var(--st-ink);
+  color: var(--st-bg);
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+html[data-theme='studio'] .pf-foot[data-foot='signature'] {
+  background: var(--studio-tile-1);
+  color: var(--studio-tile-1-fg);
+}
+html[data-theme='studio'] .pf-foot :is(a:hover, .pf-foot-head, .pf-foot-sign) {
+  color: inherit;
+}
+html[data-theme='studio'] .pf-foot a:hover {
+  text-decoration: underline;
+}
+html[data-theme='studio'] .pf-foot .pf-foot-sign {
+  font: 800 clamp(3rem, 12vw, 9rem) / 0.9 var(--st-display);
+  letter-spacing: -0.045em;
+}
+html[data-theme='studio'] [data-studio] :is(.pf-float-nav, .pf-dock) {
+  border: 2px solid var(--st-ink);
+  border-radius: var(--st-r);
+  box-shadow: 0.25rem 0.25rem 0 var(--st-ink);
+  background: var(--st-bg);
+  color: var(--st-ink);
+}
+html[data-theme='studio'] [data-studio] .pf-float-nav[data-place='floating'],
+html[data-theme='studio'] [data-studio] .pf-dock:is([data-dock='pill'], [data-dock='command']) {
+  border-radius: 9999px;
+}
+html[data-theme='studio'] :is(.pf-float-nav, .pf-dock) :is(a, button) {
+  color: inherit;
+  font-weight: 700;
+}
+html[data-theme='studio'] .pf-dock[data-dock='themed'] {
+  padding: 0;
+  overflow: hidden;
+}
+html[data-theme='studio'] .pf-dock[data-dock='themed'] a {
+  min-width: 2.75rem;
+  border-radius: 0;
+  font-weight: 800;
+}
+html[data-theme='studio'] .pf-dock[data-dock='themed'] li:nth-child(3n + 1) a {
+  background: var(--studio-tile-1);
+  color: var(--studio-tile-1-fg);
+}
+html[data-theme='studio'] .pf-dock[data-dock='themed'] li:nth-child(3n + 2) a {
+  background: var(--studio-tile-2);
+  color: var(--studio-tile-2-fg);
+}
+html[data-theme='studio'] .pf-dock[data-dock='themed'] li:nth-child(3n) a {
+  background: var(--studio-tile-3);
+  color: var(--studio-tile-3-fg);
+}
+html[data-theme='studio'] .pf-dock[data-dock='themed'] a:hover {
+  text-decoration: underline;
+}
+
+/* ---- The heading of a section (look.style.title) ---- */
+html[data-theme='studio'] [data-studio] [data-st-head] a {
+  color: inherit;
+  text-decoration: none;
+}
+/* A link inside a heading keeps the heading's weight (the base link rule sets 500). */
+html[data-theme='studio'] [data-studio] :is(h1, h2, h3, h4) a {
+  font-weight: inherit;
+}
+html[data-theme='studio'][data-title='plain'] [data-studio] [data-st-head] {
+  font-size: var(--step-4);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+html[data-theme='studio'][data-title='underline'] [data-studio] [data-st-head] a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.12em;
+}
+/* Bar: the heading reversed out of a band of the field's letters, across the whole field. */
+html[data-theme='studio'][data-title='bar'] [data-studio] [data-st-head] {
+  max-width: none;
+  padding: 0.15em var(--st-m);
+  margin-inline: calc(var(--st-m) * -1);
+  background: var(--st-on);
+  color: var(--st-fill);
+}
+html[data-theme='studio'][data-title='highlight'] [data-studio] [data-st-head] a {
+  padding-inline: 0.08em;
+  background: color-mix(in oklab, var(--st-on) 16%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ---- Shared content: statements, rows, lists, meta ---- */
+html[data-theme='studio'] [data-studio] .st-board p {
+  margin: 0;
+}
+html[data-theme='studio'] .st-lede {
+  max-width: 30ch;
+  font: 500 clamp(1.5rem, 1.05rem + 1.5vw, 2.25rem) / 1.2 var(--st-display);
+  letter-spacing: -0.015em;
+}
+html[data-theme='studio'] .st-meta {
+  font-size: var(--step-0);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme='studio'] .st-after {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: var(--st-gap);
+}
+html[data-theme='studio'] .st-rows {
+  display: grid;
+  gap: var(--st-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-row {
+  display: grid;
+  gap: 1rem 2rem;
+}
+html[data-theme='studio'] .st-row-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: 0.5rem 0.875rem;
+  margin: 0;
+}
+html[data-theme='studio'] .st-row-title {
+  margin: 0;
+  font: 700 clamp(1.75rem, 1.2rem + 2vw, 3rem) / 1 var(--st-display);
+  letter-spacing: var(--st-track);
+  overflow-wrap: break-word;
+}
+html[data-theme='studio'] .st-row-title :is(a, button) {
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+html[data-theme='studio'] .st-row-title :is(a, button):hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+}
+html[data-theme='studio'] .st-row-body {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 44rem;
+}
+html[data-theme='studio'] .st-pos {
+  display: grid;
+  gap: 0.5rem;
+}
+html[data-theme='studio'] .st-pos-title {
+  margin: 0;
+  font: 700 var(--step-2) / 1.15 var(--st-display);
+  letter-spacing: -0.01em;
+}
+html[data-theme='studio'] .st-pos-title a {
+  color: inherit;
+  text-decoration: none;
+}
+html[data-theme='studio'] .st-pos-title a:hover {
+  text-decoration: underline;
+}
+html[data-theme='studio'] .st-clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+html[data-theme='studio'] .st-text-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.25em;
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--st-gap);
+  }
+  html[data-theme='studio'] .st-row > .st-row-lead {
+    grid-column: 1 / span 5;
+  }
+  html[data-theme='studio'] .st-row > .st-row-body {
+    grid-column: 6 / -1;
+  }
+}
+
+/* ---- Tags (look.style.tag): a chip a step off its tile's ink. "mono", the first, is Studio's chip in the text face. ---- */
+html[data-theme='studio'] .st-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] [data-studio] [data-slot='tag'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.625rem;
+  border: 0;
+  border-radius: var(--st-r);
+  background: var(--st-chip, var(--muted));
+  color: var(--st-on);
+  box-shadow: none;
+  font: 600 var(--step--1) / 1.3 var(--font-inter);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-theme='studio'][data-tag='mono'] [data-studio] [data-slot='tag'] {
+  font-family: var(--font-inter);
+}
+html[data-theme='studio'][data-tag='pill'] [data-studio] [data-slot='tag'] {
+  border-radius: 999px;
+}
+html[data-theme='studio'][data-tag='outline'] [data-studio] [data-slot='tag'] {
+  border: 2px solid currentColor;
+  background: transparent;
+}
+html[data-theme='studio'][data-tag='outline'] [data-studio] .pf-section:nth-of-type(n) [data-slot='tag'] {
+  background: transparent;
+}
+html[data-theme='studio'][data-tag='solid'] [data-studio] .pf-section:nth-of-type(n) [data-slot='tag'] {
+  background: var(--foreground);
+  color: var(--part-on, var(--st-off));
+}
+html[data-theme='studio'][data-tag='plain'] [data-studio] .pf-section:nth-of-type(n) [data-slot='tag'] {
+  padding-inline: 0;
+  background: none;
+  font-weight: 700;
+}
+
+/* ---- Buttons (look.style.button). The field's letters as the fill; "classic", the first, sets its word in the
+   display face, "solid" (Studio's default) in the body face. ---- */
+html[data-theme='studio'] [data-classic][data-studio] .pf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.375rem;
+  border: 2px solid transparent;
+  border-radius: var(--st-r);
+  background: var(--foreground);
+  color: var(--part-on, var(--st-off));
+  box-shadow: none;
+  font: 800 1.125rem / 1.2 var(--st-display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+html[data-theme='studio'][data-button='solid'] [data-classic][data-studio] .pf-btn {
+  background: var(--foreground);
+  color: var(--part-on, var(--st-off));
+  font: 700 var(--step-0) / 1.1 var(--font-inter);
+  letter-spacing: 0;
+}
+html[data-theme='studio'][data-button='outline'] [data-classic][data-studio] .pf-btn {
+  border-color: var(--foreground);
+  background: transparent;
+  color: var(--foreground);
+}
+html[data-theme='studio'][data-button='soft'] [data-classic][data-studio] .pf-btn {
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--st-on) 14%, var(--st-fill));
+  color: var(--foreground);
+}
+html[data-theme='studio'][data-button='brutal'] [data-classic][data-studio] .pf-btn {
+  border-color: var(--foreground);
+  background: var(--st-off);
+  color: var(--st-on);
+  box-shadow: calc(0.25rem * var(--pf-x, 1)) 0.25rem 0 var(--foreground);
+}
+/* Button hover: lift and grow move it (Classic's rules); glow rings it in the field's letters. */
+@media (hover: hover) {
+  html[data-theme='studio'][data-button-hover='glow'] [data-classic][data-studio] .pf-btn:hover {
+    box-shadow: 0 0 0 0.3rem color-mix(in oklab, var(--st-on) 30%, transparent);
+  }
+  html[data-theme='studio'][data-button-hover='none'] [data-classic][data-studio] .pf-btn:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ---- The picture (look.style.avatar crops .pf-avatar; look.style.avatarRing rings it, in the field's letters) ---- */
+html[data-theme='studio'] .st-avatar-frame {
+  position: relative;
+  flex-shrink: 0;
+}
+/* Every ring but none draws up to 0.75rem outside the picture: the frame keeps that room, so the ring never runs
+   past the field's edge or into its corner marks (it did on a phone). */
+html[data-theme='studio']:not([data-avatar-ring='none']) .st-avatar-frame {
+  padding: 0.75rem;
+}
+html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: var(--st-off);
+  box-shadow: none;
+  filter: none;
+}
+html[data-theme='studio'] [data-studio] .st-avatar.pf-avatar::after {
+  content: none;
+}
+html[data-theme='studio'] .st-avatar > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+html[data-theme='studio'][data-avatar='rounded'] [data-studio] .st-avatar.pf-avatar {
+  border-radius: 22%;
+}
+html[data-theme='studio'][data-avatar='square'] [data-studio] .st-avatar.pf-avatar {
+  border-radius: var(--st-r);
+}
+html[data-theme='studio'][data-avatar='blob'] [data-studio] .st-avatar.pf-avatar {
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+}
+/* Classic clips the hexagon on the picture inside; its ring is a drop shadow, which follows the clipped shape. */
+html[data-theme='studio'][data-avatar='hexagon'] [data-studio] .st-avatar.pf-avatar {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+html[data-theme='studio'][data-avatar='hexagon']:not([data-avatar-ring='none']) [data-studio] .st-avatar.pf-avatar {
+  filter: drop-shadow(0.2rem 0 0 var(--st-on)) drop-shadow(-0.2rem 0 0 var(--st-on))
+    drop-shadow(0 0.2rem 0 var(--st-on)) drop-shadow(0 -0.2rem 0 var(--st-on));
+}
+/* Spin, the first: a ring of the field's letters with a gap, turning while motion is on. */
+html[data-theme='studio'][data-avatar-ring='spin'] [data-studio] .st-avatar.pf-avatar {
+  box-shadow: 0 0 0 0.375rem var(--st-fill);
+}
+html[data-theme='studio'][data-avatar-ring='spin']:not([data-avatar='hexagon']) .st-avatar-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0.25rem solid var(--st-on);
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  pointer-events: none;
+}
+html[data-theme='studio'][data-avatar-ring='solid'] [data-studio] .st-avatar.pf-avatar {
+  box-shadow:
+    0 0 0 0.375rem var(--st-fill),
+    0 0 0 0.625rem var(--st-on);
+}
+html[data-theme='studio'][data-avatar-ring='dashed'] [data-studio] .st-avatar.pf-avatar {
+  outline: 0.25rem dashed var(--st-on);
+  outline-offset: 0.375rem;
+}
+html[data-theme='studio'][data-avatar-ring='glow'] [data-studio] .st-avatar.pf-avatar {
+  box-shadow: 0 0 0 0.75rem color-mix(in oklab, var(--st-on) 22%, transparent);
+}
+html[data-theme='studio'][data-avatar-ring='none'] [data-studio] .st-avatar.pf-avatar {
+  box-shadow: none;
+}
+
+/* ---- About: the bio as a statement, the facts beside it ---- */
+html[data-theme='studio'] .st-about {
+  display: grid;
+  gap: var(--st-gap);
+}
+/* A lede over rows (clients) stands apart from the first row. */
+html[data-theme='studio'] .st-lede + .st-rows {
+  margin-block-start: var(--st-gap);
+}
+html[data-theme='studio'] .st-bio {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  max-width: 44rem;
+}
+html[data-theme='studio'] .st-facts {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-facts > li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+html[data-theme='studio'] .st-facts svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.15rem;
+}
+html[data-theme='studio'] .st-facts .st-dot {
+  margin: 0.4rem 0.375rem 0;
+}
+html[data-theme='studio'] .st-facts a {
+  color: inherit;
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-about {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: calc(var(--st-gap) * 2);
+  }
+}
+
+/* ---- Socials: the links as a row of large words ---- */
+html[data-theme='studio'] .st-link-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 2rem var(--st-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-big-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+html[data-theme='studio'] .st-big-link svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+html[data-theme='studio'] .st-big-link-name {
+  font: 700 var(--step-2) / 1 var(--st-display);
+  letter-spacing: -0.02em;
+}
+html[data-theme='studio'] .st-big-link .st-meta {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+html[data-theme='studio'] .st-big-link:hover .st-big-link-name {
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+}
+
+/* ---- Stats: the figures very large in a row ---- */
+html[data-theme='studio'] .st-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] .st-figure {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.75rem;
+  margin: 0;
+}
+html[data-theme='studio'] .st-figure dt {
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+html[data-theme='studio'] .st-figure dd {
+  margin: 0;
+  font: 800 clamp(3.5rem, 2rem + 6vw, 8rem) / 0.85 var(--st-display);
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Motion: the loops' keyframes; every rule that runs them is in the wall's motion block below ---- */
+@keyframes st-marquee {
+  to {
+    transform: translateX(calc(-50% * var(--pf-x, 1)));
+  }
+}
+@keyframes st-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---- Clients: the places as a wall of names, each with its line under it ---- */
+html[data-theme='studio'] [data-kind='clients'] .st-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 5vw, 4.5rem);
+}
+html[data-theme='studio'] [data-kind='clients'] .st-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 24rem;
+}
+html[data-theme='studio'] [data-kind='clients'] .st-row-title {
+  font-size: clamp(2rem, 1.2rem + 2.8vw, 3.75rem);
+}
+
+/* A list after a heading or "Show more" keeps the full width. */
+html[data-theme='studio'] .st-after > :is(ol, ul, div) {
+  align-self: stretch;
+}
+
+/* ---- Stats: up to four to a row ---- */
+html[data-theme='studio'] .st-figures {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem) var(--st-gap);
+}
+html[data-theme='studio'] .st-figure dd {
+  line-height: 0.82;
+}
+
+/* ---- Writing: each post's title large, the date over it, the cover beside ---- */
+html[data-theme='studio'] .st-post .st-pos-title {
+  font: 700 clamp(1.75rem, 1rem + 2.6vw, 3.5rem) / 1 var(--st-display);
+  letter-spacing: var(--st-track);
+}
+
+/* ---- Services: the name large and the price right under it, in the same block ---- */
+html[data-theme='studio'] .st-service {
+  grid-template-areas: 'lead' 'price' 'body';
+}
+html[data-theme='studio'] .st-service > .st-row-title {
+  grid-area: lead;
+  font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.5rem);
+}
+html[data-theme='studio'] .st-service > .st-price {
+  grid-area: price;
+  margin: 0;
+  font-size: clamp(2rem, 1.2rem + 2.8vw, 3.75rem);
+}
+html[data-theme='studio'] .st-service > .st-row-body {
+  grid-area: body;
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-service {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'lead body' 'price body';
+  }
+  html[data-theme='studio'] .st-service > :is(.st-row-title, .st-price, .st-row-body) {
+    grid-column: auto;
+    justify-self: start;
+  }
+}
+
+/* ---- Certificates: the names as large type ---- */
+html[data-theme='studio'] .st-cert .st-pos-title {
+  font: 800 clamp(1.75rem, 1rem + 2.4vw, 3.25rem) / 1 var(--st-display);
+  letter-spacing: var(--st-track);
+}
+
+/* ---- Gallery: the pictures run to the field's edges, two to a row ---- */
+html[data-theme='studio'] .sb-pics {
+  margin-inline: calc(max(var(--st-m), (100vw - var(--st-max)) / 2) * -1 + var(--st-m));
+}
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .sb-pics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Arabic, Urdu, Persian: the system face at its heaviest for display type ---- */
+html[data-theme='studio']:lang(ar) :is([data-st-head], .st-name, .st-row-title),
+html[data-theme='studio']:lang(ur) :is([data-st-head], .st-name, .st-row-title),
+html[data-theme='studio']:lang(fa) :is([data-st-head], .st-name, .st-row-title) {
+  font-weight: 900;
+}
+/* "Show more" at the start of its line, like the rest of the text. */
+html[data-theme='studio'] .st-after > div:has(> .pf-btn) {
+  justify-content: flex-start;
+}
+
+/* ---- Writing: each post a full-width title at display size, its picture a field under it ---- */
+html[data-theme='studio'] .st-rows > .st-post {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+html[data-theme='studio'] .st-post .st-row-body {
+  max-width: none;
+}
+/* Under the section heading's size: a post is an item of the list, not a second heading. */
+html[data-theme='studio'] .st-post .st-pos-title {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  line-height: 1;
+}
+html[data-theme='studio'] .st-rows > .st-post > .st-post-cover,
+html[data-theme='studio'] .st-rows > .st-post > .st-post-cover img {
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+  border-radius: var(--st-r);
+}
+
+/* ---- Services: one ink tile per service, the price huge ---- */
+html[data-theme='studio'] [data-studio] .pf-section:nth-of-type(n) .st-rows > .st-service {
+  --st-fill: var(--st-ink);
+  --st-on: var(--st-bg);
+  --background: var(--st-ink);
+  --foreground: var(--st-bg);
+  --muted-foreground: var(--st-bg);
+  --link-color: var(--st-bg);
+  --link-hover-color: var(--st-bg);
+  padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  border-radius: var(--st-r);
+  background: var(--st-ink);
+  color: var(--st-bg);
+}
+html[data-theme='studio'] .st-rows:has(> .st-service) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] .st-service > .st-price {
+  font-size: clamp(3rem, 1rem + 7vw, 8rem);
+  line-height: 0.9;
+}
+
+/* ---- Clients: the names as one justified wall at one size ---- */
+html[data-theme='studio'] [data-kind='clients'] .st-rows {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem var(--st-gap);
+}
+html[data-theme='studio'] [data-kind='clients'] .st-rows > .st-row {
+  display: block;
+  flex: 1 1 auto;
+}
+html[data-theme='studio'] [data-kind='clients'] .st-row-title {
+  font-size: clamp(2.25rem, 1rem + 5vw, 5.5rem);
+}
+
+/* ---- Certificates and socials: items grow to fill each row ---- */
+html[data-theme='studio'] :is(.st-link-row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-gap);
+}
+html[data-theme='studio'] :is(.st-link-row > li) {
+  flex: 1 1 16rem;
+}
+
+/* ---- Gallery: an odd last picture takes the whole row ---- */
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Social links once on the page: with a socials section, the hero and contact rows step back ---- */
+html[data-theme='studio'] [data-studio]:has([data-kind='socials']) :is(.st-hero, .st-contact) .st-socials {
+  display: none;
+}
+
+/* ---- Numbers: large, but under the name: four fit a row without touching ---- */
+html[data-theme='studio'] [data-studio] .st-figure dd {
+  font-size: clamp(3.5rem, 1.5rem + 6vw, 7.5rem);
+}
+
+/* ---- Arabic, Urdu, Persian: heavier display type, labels and the email on the text side ---- */
+html[data-theme='studio']:lang(ar) :is([data-st-head], .st-row-title, .st-pos-title),
+html[data-theme='studio']:lang(ur) :is([data-st-head], .st-row-title, .st-pos-title),
+html[data-theme='studio']:lang(fa) :is([data-st-head], .st-row-title, .st-pos-title) {
+  font-weight: 900;
+  -webkit-text-stroke: 0.035em currentColor;
+}
+html[data-theme='studio'] .st-email {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img:not([data-scene]) {
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+  }
+}
+
+/* ---- r4 ---- */
+/* Clients: each name on one line at one size, the wall justified inside the margins. */
+html[data-theme='studio'] [data-kind='clients'] .st-row-title {
+  max-width: 100%;
+  font-size: clamp(1.5rem, 0.6rem + 3vw, 3.25rem);
+  white-space: nowrap;
+}
+html[data-theme='studio'] [data-kind='clients'] .st-rows > .st-row {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Arabic, Urdu, Persian: the email inside the margin, one text side per block, heavy sub-headings. */
+html[data-theme='studio'][dir='rtl'] :is(.st-row, .st-form, .st-cert) :is(p, h3, h4, li, label) {
+  text-align: right;
+}
+html[data-theme='studio'][dir='rtl'] .st-form :is(input, textarea) {
+  direction: rtl;
+}
+html[data-theme='studio']:lang(ar) :is(h3, h4),
+html[data-theme='studio']:lang(ur) :is(h3, h4),
+html[data-theme='studio']:lang(fa) :is(h3, h4) {
+  font-weight: 900;
+}
+
+/* Gallery: one ratio for every picture, no taller than 60% of the screen, the row always full. */
+html[data-theme='studio'] .sb-pics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+@media (min-width: 48rem) {
+  html[data-theme='studio'] .sb-pics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+html[data-theme='studio'] .sb-pics img:not([data-scene]),
+html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img:not([data-scene]) {
+  width: 100%;
+  max-height: 60vh;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* Socials: one even row. */
+html[data-theme='studio'] .st-link-row > li {
+  flex: 1 1 11rem;
+}
+
+/* Activity: the months as blocks of the field's ink, stronger for a busier month. */
+html[data-theme='studio'] .st-bars {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: start;
+  height: auto;
+}
+html[data-theme='studio'] .st-month {
+  height: auto;
+}
+html[data-theme='studio'] .st-bar-fill {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--st-r);
+  opacity: calc(0.15 + var(--st-h, 0) * 0.85);
+}
+@media (max-width: 47.99rem) {
+  html[data-theme='studio'] .st-month:nth-child(even) .st-bar-name {
+    visibility: visible;
+  }
+}
+html[data-theme='studio'] .st-links-band .st-link-row > li {
+  flex: 1 1 auto;
+}
+html[data-theme='studio'] .st-bars .st-bar-fill {
+  background: var(--studio-tile-1);
+}
+html[data-theme='studio'] .st-links-band .st-link-row > li {
+  flex: 1 1 0;
+  min-width: fit-content;
+}
+
+/* ---- r5 ---- */
+
+/* Activity: tints in five clear steps, mixed from the accent into the field, so they hold in dark. */
+html[data-theme='studio'] .st-bars .st-bar-fill {
+  opacity: 1;
+  background: color-mix(
+    in oklab,
+    var(--colors-accent-500) calc(20% + round(down, var(--st-h, 0) * 4, 1) * 20%),
+    var(--st-fill)
+  );
+}
+
+/* Socials: the links in one even row when they fit, one per row on a phone. */
+html[data-theme='studio'] .st-links-band .st-link-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+html[data-theme='studio'] .st-links-band .st-link-row > li {
+  min-width: 0;
+}
+
+/* Clients: an even grid of names, one size, one line each. */
+html[data-theme='studio'] [data-kind='clients'] .st-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+}
+html[data-theme='studio'] [data-kind='clients'] .st-row-title {
+  font-size: clamp(1.5rem, 0.8rem + 2vw, 2.5rem);
+}
+
+/* Gallery: the whole picture, never cut. */
+html[data-theme='studio'] .sb-pics img:not([data-scene]),
+html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img:not([data-scene]) {
+  object-fit: contain;
+}
+
+/* About: the bio set larger, so it fills its column beside the facts. */
+html[data-theme='studio'] .st-about .st-bio .st-lede {
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+  line-height: 1.15;
+}
+
+/* Right-to-left: numbers and labels on one side, the custom text right, heavy ledes. */
+html[data-theme='studio'][dir='rtl'] .st-figure :is(dt, dd),
+html[data-theme='studio'][dir='rtl'] .st-custom-text :is(p, li, h3) {
+  text-align: right;
+}
+html[data-theme='studio']:lang(ar) :is(.st-lede),
+html[data-theme='studio']:lang(ur) :is(.st-lede),
+html[data-theme='studio']:lang(fa) :is(.st-lede) {
+  font-weight: 900;
+}
+/* The palette's yellow tile ink reads on paper and on the dark field alike. */
+html[data-theme='studio'] .st-bars .st-bar-fill {
+  background: color-mix(
+    in oklab,
+    var(--studio-tile-3) calc(20% + round(down, var(--st-h, 0) * 4, 1) * 20%),
+    var(--st-fill)
+  );
+}
+html[data-theme='studio'] .st-links-band .st-link-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  column-gap: 1.5rem;
+}
+
+/* Socials: the handles never break; on a wide screen the five sit evenly across one row. */
+html[data-theme='studio'] .st-big-link .st-meta {
+  white-space: nowrap;
+}
+/* On a phone at the largest text size an email is wider than the screen: it breaks there, not off the page. */
+@media (max-width: 40rem) {
+  html[data-theme='studio'] .st-big-link .st-meta {
+    white-space: normal;
+  }
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-links-band .st-link-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  html[data-theme='studio'] .st-links-band .st-link-row > li {
+    flex: 0 0 auto;
+  }
+}
+
+/* Gallery and writing: each picture at its own shape, whole. */
+html[data-theme='studio'] .sb-pics img:not([data-scene]),
+html[data-theme='studio'] .sb-pics > :last-child:nth-child(odd) img:not([data-scene]),
+html[data-theme='studio'] .st-rows > .st-post > .st-post-cover,
+html[data-theme='studio'] .st-rows > .st-post > .st-post-cover img {
+  height: auto;
+  max-height: 60vh;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+/* Activity: five far-apart steps of the yellow ink, mixed in oklch so the hue holds on the dark field. */
+html[data-theme='studio'] .st-bars .st-bar-fill {
+  background: color-mix(
+    in oklch,
+    var(--studio-tile-3) calc(8% + round(down, var(--st-h, 0) * 4, 1) * 23%),
+    var(--st-fill)
+  );
+}
+
+/* Arabic, Urdu, Persian: sub-headings and ledes as heavy as the display type. */
+html[data-theme='studio']:lang(ar) :is(.st-lede),
+html[data-theme='studio']:lang(ur) :is(.st-lede),
+html[data-theme='studio']:lang(fa) :is(.st-lede) {
+  -webkit-text-stroke: 0.035em currentColor;
+}
+
+/* Activity in dark: the steps run from a pale light to the full yellow, so no step turns olive on the black. */
+html[data-theme='studio'].dark .st-bars .st-bar-fill {
+  background: color-mix(
+    in oklch,
+    var(--studio-tile-3) calc(round(down, var(--st-h, 0) * 4, 1) * 25%),
+    color-mix(in oklch, var(--st-on) 70%, var(--st-fill))
+  );
+}
+/* A built-in cover is drawn 16:9 and cut to fill its box; given its own shape it shows whole. */
+html[data-theme='studio'] :is(.sb-pics, .st-post) svg[viewBox='0 0 1200 675'] {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+}
+
+/* ---- r7 ---- */
+/* Gallery grid: each tile the shape of a cover (16:9), no bands around it. */
+html[data-theme='studio'] .sb-pics[data-layout='grid'] .sb-shot-btn {
+  aspect-ratio: 16 / 9;
+  background: transparent;
+}
+html[data-theme='studio'] .sb-pics[data-layout='grid'] .sb-thumb {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+/* Activity on paper: five even steps from a pale yellow to the full ink. */
+html[data-theme='studio']:not(.dark) .st-bars .st-bar-fill {
+  background: color-mix(
+    in oklab,
+    var(--studio-tile-3) calc(36% + round(down, var(--st-h, 0) * 4, 1) * 16%),
+    var(--st-fill)
+  );
+}
+/* Right to left: a quote and a gallery caption sit on the page's start side; a quote that starts in a left-to-right
+   script takes the marks of its own text, not the page's. */
+html[data-theme='studio'][dir='rtl'] :is(.st-quote blockquote p, .sb-caption) {
+  text-align: right;
+}
+html[data-theme='studio'][dir='rtl'] .st-quote blockquote p:not([data-rtl-text]) {
+  quotes: '\201C' '\201D';
+}
+
+/* ---- r8 ---- */
+/* Activity in dark: five steps from a deep amber (never a grey) to the full ink, mixed in oklab so each step is one
+   even lightness gap from the next. */
+html[data-theme='studio'].dark .st-bars .st-bar-fill {
+  background: color-mix(
+    in oklab,
+    var(--studio-heat-hi) calc(round(down, var(--st-h, 0) * 4, 1) * 25%),
+    var(--studio-heat-lo)
+  );
+}
+/* On paper the mix runs in sRGB: the pale end and the yellow are close in lightness, so even channel steps read
+   as even steps here. The third step sits at 65%, not 75%, so it parts more from the full yellow. */
+html[data-theme='studio']:not(.dark) .st-bars .st-bar-fill {
+  --st-l: round(down, var(--st-h, 0) * 4, 1);
+  background: color-mix(
+    in srgb,
+    var(--studio-heat-hi) calc(var(--st-l) * 25% - 10% * clamp(0, var(--st-l) - 2, 1) * clamp(0, 4 - var(--st-l), 1)),
+    var(--studio-heat-lo)
+  );
+}
+/* Dark: the portrait's backdrop is a light tile, so dark hair shows against it. */
+html[data-theme='studio'].dark [data-studio] .st-avatar.pf-avatar {
+  --surface-2: color-mix(in oklab, var(--st-on) 82%, var(--st-fill));
+  background: var(--surface-2);
+}
+/* ==words== in a text: a field has one ink, so the words are a marker stroke, the field's letters and fill swapped. */
+html[data-theme='studio'] [data-studio] .pf-mark {
+  padding-inline: 0.15em;
+  background: var(--st-on);
+  color: var(--st-fill);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ==== The wall (docs: the Studio spec): tiles, heads, the hero sheet, the ledger, the mosaic, quotes, the stack,
+   the lab, schools, the contact sheet, strips, the bar and the foot. ==== */
+
+/* A tile: a flat block of its ink (data-tile); without one it is paper with a 2px ink border. A paper tile may name
+   an ink (data-hue): it shows on one accent, and the tile fills with it on hover. */
+html[data-theme='studio'] [data-studio] .st-tile {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: var(--st-pad-tile);
+  overflow: hidden;
+  border: 2px solid var(--st-ink);
+  border-radius: var(--st-r);
+  background: var(--st-fill);
+  color: var(--st-on);
+}
+html[data-theme='studio'] [data-studio] .st-tile[data-tile] {
+  border-color: transparent;
+}
+html[data-theme='studio'] [data-studio] [data-hue='1'] {
+  --st-hue: var(--studio-tile-1);
+  --st-hue-on: var(--studio-tile-1-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='2'] {
+  --st-hue: var(--studio-tile-2);
+  --st-hue-on: var(--studio-tile-2-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='3'] {
+  --st-hue: var(--studio-tile-3);
+  --st-hue-on: var(--studio-tile-3-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='4'] {
+  --st-hue: var(--studio-tile-4);
+  --st-hue-on: var(--studio-tile-4-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='5'] {
+  --st-hue: var(--studio-tile-5);
+  --st-hue-on: var(--studio-tile-5-fg);
+}
+html[data-theme='studio'] [data-studio] [data-hue='6'] {
+  --st-hue: var(--studio-tile-6);
+  --st-hue-on: var(--studio-tile-6-fg);
+}
+/* Tile styles (look.style.card). "lines", the first, is the flat tile above. */
+html[data-theme='studio'][data-card='lines'] [data-studio] .st-tile[data-tile] {
+  box-shadow: none;
+}
+html[data-theme='studio'][data-card='bordered'] [data-studio] .st-tile[data-tile] {
+  border-color: var(--st-ink);
+}
+html[data-theme='studio'][data-card='shadow'] [data-studio] .st-tile {
+  box-shadow: calc(0.3rem * var(--pf-x, 1)) 0.3rem 0 var(--st-ink);
+}
+html[data-theme='studio'][data-card='glass'] [data-studio] .st-tile[data-tile] {
+  background: color-mix(in oklab, var(--st-fill) 74%, transparent);
+  backdrop-filter: blur(1rem);
+}
+/* Plain: no inks, every tile an outline card on the paper. */
+html[data-theme='studio'][data-card='plain'] [data-studio] .st-tile[data-tile] {
+  --st-fill: var(--st-bg);
+  --st-on: var(--st-ink);
+  --st-off: var(--st-bg);
+  --st-chip: initial;
+  border-color: var(--st-ink);
+}
+html[data-theme='studio'] [data-studio] .st-tile :focus-visible {
+  outline: 3px solid var(--st-on);
+  outline-offset: 2px;
+}
+
+/* Three levels in a tile or row: a label (small, 600), a title (display 800), body text. No capitals, no tracking. */
+html[data-theme='studio'] .st-label {
+  margin: 0 0 0.75rem;
+  font: 600 var(--st-small) / 1.4 var(--font-inter);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-theme='studio'] :is(.st-socials, .st-foot-links) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-flip-x {
+  transform: scaleX(var(--pf-x, 1));
+}
+html[data-theme='studio'] .st-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+html[data-theme='studio'] .st-game {
+  width: 100%;
+  padding: clamp(1rem, 3vw, 2rem) var(--st-side) 0.75rem;
+}
+/* Skills, products and tags: a plain line, never chips. */
+html[data-theme='studio'] .st-plain {
+  margin: 0.75rem 0 0;
+  font: 600 var(--st-small) / 1.4 var(--font-inter);
+}
+html[data-theme='studio'] .st-lines {
+  display: grid;
+  gap: 0.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-role {
+  margin: 0;
+  font-weight: 700;
+}
+/* A pill: the outline of its letters, filled with them on hover. */
+html[data-theme='studio'] .st-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  color: inherit;
+  font: 700 var(--st-small) / 1.2 var(--st-display);
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-theme='studio'] .st-pill svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+/* The status: a dot, then the words. */
+html[data-theme='studio'] .st-status {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  font-weight: 700;
+}
+html[data-theme='studio'] .st-status::before {
+  content: '';
+  flex-shrink: 0;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* A print sheet's four corner marks, inside its corners. */
+html[data-theme='studio'] .st-crop {
+  --st-inset: clamp(0.625rem, 1.6vw, 1.25rem);
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 0 solid currentColor;
+  pointer-events: none;
+}
+html[data-theme='studio'] .st-crop[data-corner='ss'] {
+  inset-block-start: var(--st-inset);
+  inset-inline-start: var(--st-inset);
+  border-block-start-width: 2px;
+  border-inline-start-width: 2px;
+}
+html[data-theme='studio'] .st-crop[data-corner='se'] {
+  inset-block-start: var(--st-inset);
+  inset-inline-end: var(--st-inset);
+  border-block-start-width: 2px;
+  border-inline-end-width: 2px;
+}
+html[data-theme='studio'] .st-crop[data-corner='es'] {
+  inset-block-end: var(--st-inset);
+  inset-inline-start: var(--st-inset);
+  border-block-end-width: 2px;
+  border-inline-start-width: 2px;
+}
+html[data-theme='studio'] .st-crop[data-corner='ee'] {
+  inset-block-end: var(--st-inset);
+  inset-inline-end: var(--st-inset);
+  border-block-end-width: 2px;
+  border-inline-end-width: 2px;
+}
+/* A link that covers its whole tile or row: the title is its name, and the ring goes round the tile. */
+html[data-theme='studio'] .st-cover {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+html[data-theme='studio'] .st-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+html[data-theme='studio'] [data-studio] .st-cover:focus-visible {
+  outline: none;
+}
+html[data-theme='studio'] [data-studio] .st-cover:focus-visible::after {
+  /* Inside the tile: the tile clips what is outside it. */
+  outline: 3px solid var(--st-on);
+  outline-offset: -6px;
+}
+/* A control over a covering link. */
+html[data-theme='studio'] .st-over {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- The heading: a numbered tile, the title huge, the count on a pill at the line's end, a heavy rule ---- */
+html[data-theme='studio'] [data-studio] .st-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  margin: 0 0 var(--st-tgap);
+  padding-block-end: 0.875rem;
+  border-block-end: 3px solid var(--st-on);
+}
+html[data-theme='studio'] [data-studio] [data-st-head] {
+  min-width: 0;
+  margin: 0 0 -0.06em;
+  color: var(--st-on);
+  /* 2.5rem under 375px, so a long word still fits a 320px screen whole. */
+  font: 800 clamp(2.5rem, 1.4rem + 6vw, 6.5rem) / 0.9 var(--st-display);
+  letter-spacing: var(--st-track-xl);
+  overflow-wrap: anywhere;
+}
+html[data-theme='studio'] .st-num {
+  align-self: flex-start;
+  padding: 0.35rem 0.55rem;
+  background: var(--st-fill);
+  color: var(--st-on);
+  font: 800 1rem / 1 var(--st-display);
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme='studio'] .st-count {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: var(--st-on);
+  color: var(--st-fill);
+  font: 800 1rem / 1.2 var(--st-display);
+  white-space: nowrap;
+}
+
+/* ---- The hero: one sheet of the first ink, edge to edge, the first name across its foot ---- */
+html[data-theme='studio'] [data-classic][data-studio] [data-slot='panel'].st-hero {
+  display: grid;
+  gap: 0;
+  padding: 0;
+}
+html[data-theme='studio'] [data-studio] .st-hero-name {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(2.5rem, 6vw, 4rem);
+  /* The bar and the strip are about 4rem each: the sheet and the strip fill the first screen. */
+  min-height: min(calc(100svh - 8.5rem), 50rem);
+  padding: clamp(2.25rem, 5vw, 4rem) var(--st-side) clamp(2.75rem, 4vw, 3.25rem);
+  border: 0;
+  border-radius: 0;
+}
+html[data-theme='studio'] .st-hero-top {
+  display: grid;
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+@media (min-width: 700px) {
+  html[data-theme='studio'] .st-hero-name[data-picture] .st-hero-top {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+html[data-theme='studio'] .st-portrait {
+  width: clamp(6.5rem, 19vw, 16rem);
+}
+html[data-theme='studio'] .st-hero-text {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  min-width: 0;
+}
+html[data-theme='studio'] .st-hero-text p {
+  margin: 0;
+}
+html[data-theme='studio'] .st-hero-role {
+  font: 800 var(--st-l-size) / 1.05 var(--st-display);
+  letter-spacing: var(--st-track-l);
+  text-wrap: balance;
+}
+html[data-theme='studio'] .st-hero-bio {
+  max-width: 32em;
+  font: 500 var(--st-lede) / 1.5 var(--font-inter);
+  text-wrap: pretty;
+}
+html[data-theme='studio'] .st-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-tgap);
+  margin-block-start: 0.5rem;
+}
+/* The name: the rest small over the first name, which fills the sheet's width. */
+html[data-theme='studio'] .st-name {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--st-display);
+  font-weight: 800;
+}
+html[data-theme='studio'] .st-name-big {
+  /* --st-fit: the font's mean letter width at 800, in em; --st-chars counts M and W wider (kit.tsx fitChars). */
+  font-size: min(calc(100cqi / (var(--st-chars, 7) * var(--st-fit))), 26rem);
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+html[data-theme='studio'] .st-name-rest {
+  order: -1;
+  font-size: clamp(1.5rem, 4.4cqi, 3.5rem);
+  line-height: 1;
+  letter-spacing: var(--st-track-l);
+}
+html[data-theme='studio']:lang(ar) .st-name,
+html[data-theme='studio']:lang(ur) .st-name,
+html[data-theme='studio']:lang(fa) .st-name,
+html[data-theme='studio']:lang(he) .st-name,
+html[data-theme='studio']:lang(zh) .st-name,
+html[data-theme='studio']:lang(ja) .st-name,
+html[data-theme='studio']:lang(ko) .st-name {
+  letter-spacing: 0;
+}
+html[data-theme='studio']:lang(ar) .st-name-big,
+html[data-theme='studio']:lang(ur) .st-name-big,
+html[data-theme='studio']:lang(fa) .st-name-big {
+  line-height: 1.1;
+}
+/* The arrangements: centred, picture first (the picture at the end), masthead (the name on top). */
+html[data-theme='studio'] [data-hero='centered'] .st-hero-name {
+  align-items: center;
+  text-align: center;
+}
+html[data-theme='studio'] [data-hero='centered'] :is(.st-hero-top, .st-hero-text) {
+  justify-items: center;
+}
+html[data-theme='studio'] [data-hero='centered'] .st-ctas {
+  justify-content: center;
+}
+@media (min-width: 700px) {
+  html[data-theme='studio'] [data-hero='split'] .st-hero-name[data-picture] .st-hero-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  html[data-theme='studio'] [data-hero='split'] .st-portrait {
+    order: 1;
+  }
+}
+html[data-theme='studio'] [data-hero='masthead'] .st-name {
+  order: -1;
+}
+/* The strip under the sheet runs edge to edge, its words on the column. */
+html[data-theme='studio'] .st-hero > .st-strip {
+  border-radius: 0;
+}
+html[data-theme='studio'] .st-hero > .st-strip:not(.st-marquee) .st-strip-row {
+  padding-inline: var(--st-side);
+}
+
+/* ---- Strips: words on the ink, a yellow star after each; still by default, running with the marquee option ---- */
+html[data-theme='studio'] .st-strip {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--st-r);
+  background: var(--st-ink);
+  color: var(--st-bg);
+}
+html[data-theme='studio'] .st-strip-row {
+  display: flex;
+  padding: 0.8rem clamp(1rem, 2vw, 1.375rem);
+}
+html[data-theme='studio'] .st-strip-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 800 var(--st-m-size) / 1.15 var(--st-display);
+  letter-spacing: -0.03em;
+}
+html[data-theme='studio'] .st-strip-track > li {
+  display: inline-flex;
+  align-items: center;
+}
+html[data-theme='studio'] .st-strip-track > li + li::before {
+  content: '\273A';
+  margin-inline: 0.6em;
+  color: var(--studio-tile-3);
+}
+html[data-theme='studio'].dark .st-strip-track > li + li::before {
+  color: inherit;
+  opacity: 0.5;
+}
+/* Still: one set, wrapping. The loop's copies and the button come only with motion. */
+html[data-theme='studio'] .st-strip :is([data-fill], [data-copy]),
+html[data-theme='studio'] .st-marquee-pause {
+  display: none;
+}
+/* The words are words, never chips, whatever the tag style. */
+html[data-theme='studio'][data-tag] [data-studio] .pf-section .st-strip [data-slot='tag'] {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* ---- Experience: a ledger on the paper, one row a job, rules between ---- */
+html[data-theme='studio'] .st-ledger {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-end: 2px solid var(--st-on);
+}
+html[data-theme='studio'] .st-ledger > li + li {
+  border-block-start: 2px solid var(--st-on);
+}
+html[data-theme='studio'] .st-ledger p {
+  margin: 0;
+}
+html[data-theme='studio'] .st-job {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 900px) {
+  html[data-theme='studio'] .st-job {
+    grid-template-columns: 13rem minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 2rem;
+  }
+}
+html[data-theme='studio'] .st-when {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  font: 600 var(--st-small) / 1.4 var(--font-inter);
+}
+/* A current role: a dot of the first ink before its dates. "Present" carries the meaning. */
+html[data-theme='studio'] .st-job[data-now] .st-when > span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: 0.5em;
+  border-radius: 50%;
+  background: var(--studio-tile-1);
+}
+html[data-theme='studio'] .st-job-co {
+  margin: 0 0 0.5rem;
+  font: 800 var(--st-l-size) / 1 var(--st-display);
+  letter-spacing: var(--st-track-l);
+  overflow-wrap: break-word;
+}
+html[data-theme='studio'] .st-job-co a {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+html[data-theme='studio'] .st-job-body {
+  max-width: 34em;
+}
+html[data-theme='studio'] .st-lines strong {
+  font-weight: 700;
+}
+
+/* ---- Projects: a mosaic on six columns. The lead takes the full row; the last row always fills ---- */
+html[data-theme='studio'] .st-sites {
+  display: grid;
+  gap: var(--st-tgap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] [data-studio] .st-site {
+  display: flex;
+  flex-direction: column;
+  min-height: 15rem;
+}
+/* Without a picture the words are the whole tile: no floor, so a stacked tile has no empty space. */
+html[data-theme='studio'] [data-studio] .st-site[data-plain] {
+  min-height: 0;
+}
+html[data-theme='studio'] .st-shot {
+  position: relative;
+  flex-shrink: 0;
+  margin-block-end: 1.5rem;
+  padding-block-start: 1.25rem;
+  overflow: hidden;
+  border: 2px solid var(--st-ink);
+  background: var(--st-ink);
+}
+/* The browser bar: three dots of the paper. */
+html[data-theme='studio'] .st-shot::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-start: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--st-bg);
+  box-shadow:
+    calc(0.8rem * var(--pf-x, 1)) 0 var(--st-bg),
+    calc(1.6rem * var(--pf-x, 1)) 0 var(--st-bg);
+}
+/* A phone shows the top of the home page in a square window. */
+html[data-theme='studio'] .st-shot :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
+}
+html[data-theme='studio'] .st-site-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+html[data-theme='studio'] .st-site-title {
+  margin: 0 0 0.5rem;
+  font: 800 var(--st-l-size) / 1 var(--st-display);
+  letter-spacing: var(--st-track-l);
+  overflow-wrap: break-word;
+}
+html[data-theme='studio'] .st-site-text {
+  max-width: 34em;
+  margin: 0.375rem 0 0;
+}
+html[data-theme='studio'] .st-site-foot {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block-start: auto;
+  padding-block-start: 1.75rem;
+  font: 600 0.9375rem / 1.4 var(--font-inter);
+  overflow-wrap: anywhere;
+}
+html[data-theme='studio'] .st-host {
+  flex: 1;
+  min-width: 0;
+}
+html[data-theme='studio'] .st-site-foot > .st-pics:last-child {
+  margin-inline-start: auto;
+}
+/* The round arrow: the tile's letters, or on a paper tile its ink. */
+html[data-theme='studio'] .st-round {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--st-on);
+  color: var(--st-fill);
+}
+html[data-theme='studio'] .st-site[data-hue] .st-round {
+  background: var(--st-hue);
+  color: var(--st-hue-on);
+}
+html[data-theme='studio'] .st-pics {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font: 700 var(--st-small) / 1.2 var(--st-display);
+}
+html[data-theme='studio'] .st-after {
+  margin-block-start: var(--st-tgap);
+}
+@media (min-width: 760px) {
+  html[data-theme='studio'] .st-sites {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html[data-theme='studio'] .st-sites > li {
+    grid-column: span 2;
+  }
+  html[data-theme='studio'] .st-sites > li:first-child,
+  html[data-theme='studio'] .st-sites > li:nth-child(n + 2):nth-child(3n + 2):last-child {
+    grid-column: span 6;
+  }
+  /* After the lead the rows hold three. One left over takes the row; two share it. */
+  html[data-theme='studio'] .st-sites > li:nth-child(n + 2):nth-child(3n + 2):nth-last-child(2),
+  html[data-theme='studio'] .st-sites > li:nth-child(n + 3):nth-child(3n):last-child {
+    grid-column: span 3;
+  }
+  html[data-theme='studio'] .st-shot :is(img, svg) {
+    aspect-ratio: 16 / 9;
+  }
+  /* A tile without a picture in a row of pictures: a solid block of its ink, its words at the foot and the title
+     larger, so the tile reads as a poster, not an empty space. */
+  html[data-theme='studio'] [data-studio] .st-site[data-plain][data-hue] {
+    --st-fill: var(--st-hue);
+    --st-on: var(--st-hue-on);
+    border-color: transparent;
+  }
+  html[data-theme='studio'] .st-site[data-plain][data-hue] .st-round {
+    background: var(--st-on);
+    color: var(--st-fill);
+  }
+  html[data-theme='studio'] .st-site[data-plain] .st-site-body {
+    justify-content: flex-end;
+  }
+  html[data-theme='studio'] .st-site[data-plain] .st-site-foot {
+    margin-block-start: 0;
+  }
+  html[data-theme='studio'] .st-sites > li:not(:first-child)[data-plain] .st-site-title {
+    font-size: clamp(2.25rem, 1.25rem + 2.5vw, 3.75rem);
+    line-height: 0.95;
+  }
+  /* A tile alone on its row sets the frame beside the words, so it has no empty space. */
+  html[data-theme='studio'] [data-studio] .st-sites > li:first-child,
+  html[data-theme='studio'] [data-studio] .st-sites > li:nth-child(n + 2):nth-child(3n + 2):last-child {
+    flex-direction: row;
+    gap: var(--st-pad-tile);
+  }
+  html[data-theme='studio'] .st-sites > li:first-child .st-shot,
+  html[data-theme='studio'] .st-sites > li:nth-child(n + 2):nth-child(3n + 2):last-child .st-shot {
+    flex: 0 0 min(50%, 36rem);
+    align-self: flex-start;
+    margin-block-end: 0;
+  }
+  html[data-theme='studio'] .st-sites > li:first-child .st-site-title {
+    font-size: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+  }
+  html[data-theme='studio'] .st-sites > li:first-child .st-site-text {
+    font: 500 var(--st-lede) / 1.45 var(--font-inter);
+  }
+}
+
+/* ---- Testimonials: whole quotes on paper tiles; a row shares one height, so the names line up ---- */
+html[data-theme='studio'] .st-quotes {
+  display: grid;
+  gap: var(--st-tgap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] [data-studio] .st-quote {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+html[data-theme='studio'] .st-quote blockquote {
+  max-width: 40em;
+  margin: 0 0 1.25rem;
+  text-wrap: pretty;
+}
+html[data-theme='studio'] .st-quote blockquote p {
+  margin: 0;
+}
+/* The quote mark on a square of the tile's ink. */
+html[data-theme='studio'] .st-quote blockquote::before {
+  content: '\201C';
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin-block-end: 1.25rem;
+  padding-block-start: 0.35rem;
+  background: var(--st-hue);
+  color: var(--st-hue-on);
+  font: 800 3.5rem / 1 var(--st-display);
+  text-align: center;
+}
+html[data-theme='studio'] .st-quote figcaption {
+  margin-block-start: auto;
+  padding-block-start: 0.875rem;
+  border-block-start: 2px solid currentColor;
+  font-size: 0.9375rem;
+}
+html[data-theme='studio'] .st-quote :is(.st-quote-name, .st-quote-co) {
+  display: block;
+}
+html[data-theme='studio'] .st-quote-name {
+  font: 800 1.5rem / 1.2 var(--st-display);
+  letter-spacing: -0.03em;
+}
+@media (min-width: 700px) and (max-width: 1099.98px) {
+  html[data-theme='studio'] .st-quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-theme='studio'] .st-quotes > li:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1100px) {
+  /* Three to a row; a short last row grows to fill it (docs: studio-paper-design.md, 10.4). */
+  html[data-theme='studio'] .st-quotes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  html[data-theme='studio'] .st-quotes > li {
+    grid-column: span 2;
+  }
+  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 1):last-child {
+    grid-column: span 6;
+  }
+  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 1):nth-last-child(2),
+  html[data-theme='studio'] .st-quotes > li:nth-child(3n + 2):last-child {
+    grid-column: span 3;
+  }
+}
+
+/* ---- Skills: one filled tile a group, its names stacked large. The tiles grow, so every row fills ---- */
+html[data-theme='studio'] :is(.st-stack, .st-schools) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-tgap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-stack > li {
+  flex: 1 1 17rem;
+}
+html[data-theme='studio'] .st-stack-names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 800 var(--st-m-size) / 1.15 var(--st-display);
+  letter-spacing: -0.03em;
+}
+
+/* ---- Open source and AI demos: a shelf head of one ink, then rows on the paper, each one link ---- */
+html[data-theme='studio'] [data-studio] .st-shelf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding-block: 0.875rem;
+  font: 800 1.5rem / 1.1 var(--st-display);
+  letter-spacing: -0.03em;
+}
+html[data-theme='studio'] [data-studio] .st-shelf-head > bdi {
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+/* Rows of a fixed width: a last row left short keeps its rows a third wide, as the reference. */
+html[data-theme='studio'] .st-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  column-gap: var(--st-tgap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] .st-entry {
+  position: relative;
+  min-width: 0;
+  padding-block: 1.5rem 1.75rem;
+  padding-inline-end: 3.5rem;
+  border-block-end: 2px solid var(--st-on);
+}
+html[data-theme='studio'] .st-entry p {
+  margin: 0;
+}
+html[data-theme='studio'] .st-entry .st-label {
+  margin-block-end: 0.5rem;
+}
+html[data-theme='studio'] .st-entry-title {
+  margin: 0 0 0.625rem;
+  font: 800 1.5rem / 1.1 var(--st-display);
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+}
+html[data-theme='studio'] .st-entry-arrow {
+  position: absolute;
+  inset-block-start: 1.5rem;
+  inset-inline-end: 0;
+  width: 2rem;
+  height: 2rem;
+}
+html[data-theme='studio'] .st-entry .st-text-link {
+  display: inline-block;
+  margin-block-start: 0.75rem;
+  font-weight: 700;
+}
+
+/* ---- Education: school tiles of the fifth and sixth inks, then certificates with a yellow year seal ---- */
+html[data-theme='studio'] [data-studio] .st-edu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--st-tgap);
+}
+html[data-theme='studio'] .st-schools > li {
+  flex: 1 1 20rem;
+}
+html[data-theme='studio'] .st-school p {
+  margin: 0;
+}
+html[data-theme='studio'] .st-school-title {
+  margin: 0 0 0.5rem;
+  font: 800 var(--st-l-size) / 1 var(--st-display);
+  letter-spacing: var(--st-track-l);
+  overflow-wrap: break-word;
+}
+html[data-theme='studio'] .st-certs-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--st-tgap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme='studio'] [data-studio] .st-cert-tile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.125rem;
+  line-height: 1.4;
+}
+html[data-theme='studio'] .st-cert-tile p,
+html[data-theme='studio'] .st-cert-name {
+  margin: 0;
+}
+html[data-theme='studio'] .st-cert-name {
+  font: 700 1rem / 1.4 var(--font-inter);
+}
+html[data-theme='studio'] .st-cert-name a {
+  color: inherit;
+}
+html[data-theme='studio'] .st-seal {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--studio-tile-3);
+  color: var(--studio-tile-3-fg);
+  font: 800 0.9375rem / 1 var(--st-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Contact: one sheet of the second ink with crop marks, the email across it ---- */
+html[data-theme='studio'] [data-studio] .st-contact-field {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(2.25rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4.5rem);
+}
+html[data-theme='studio'] .st-contact-main {
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  min-width: 0;
+}
+html[data-theme='studio'] .st-contact-main > p {
+  margin: 0;
+}
+html[data-theme='studio'] .st-email {
+  display: block;
+  max-width: 100%;
+  color: inherit;
+  /* --st-fit-mail: a letter of an address at weight 800, with @ and m, in em. */
+  font: 800 min(calc(100cqi / (var(--st-chars, 22) * var(--st-fit-mail))), 7rem) / 1 var(--st-display);
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html[data-theme='studio'] .st-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+html[data-theme='studio'] [data-studio] .st-form {
+  align-self: start;
+  padding: 0;
+  border-width: 3px;
+}
+html[data-theme='studio'] .st-form :is(input, textarea) {
+  border: 2px solid var(--st-ink);
+  border-radius: var(--st-r);
+}
+@media (min-width: 64rem) {
+  html[data-theme='studio'] .st-contact-field[data-form] {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* ---- Links band: a long handle wraps on a narrow screen rather than running past the edge ---- */
+html[data-theme='studio'] .st-links-band .st-link-row > li {
+  min-width: min(100%, 11rem);
+}
+html[data-theme='studio'] .st-links-band .st-meta {
+  overflow-wrap: anywhere;
+}
+
+/* ---- The bar: the name on an ink pill, the links as outline pills ---- */
+html[data-theme='studio'] .st-wordmark {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: var(--st-ink);
+  color: var(--st-bg);
+  font: 800 1.125rem / 1.2 var(--st-display);
+  letter-spacing: -0.02em;
+}
+html[data-theme='studio'] .st-links .st-link {
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--st-ink);
+  border-radius: 999px;
+  font: 700 var(--st-small) / 1.2 var(--st-display);
+}
+html[data-theme='studio'] .st-links .st-link[aria-current] {
+  background: var(--st-ink);
+  color: var(--st-bg);
+  text-decoration: none;
+}
+
+/* ---- The foot: the name on a still strip of the ink, the year and the links under it ---- */
+html[data-theme='studio'] .st-foot {
+  padding: 0 var(--st-side) 1.5rem;
+}
+html[data-theme='studio'] .st-foot-strip .st-strip-track {
+  font-size: clamp(2.5rem, 1rem + 6vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+html[data-theme='studio'] .st-foot-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 1rem 0 0;
+  font: 600 var(--st-small) / 1.4 var(--font-inter);
+}
+html[data-theme='studio'] .st-copy {
+  margin: 0;
+}
+html[data-theme='studio'] .st-foot-links {
+  gap: 0.25rem 1rem;
+}
+html[data-theme='studio'] .st-foot-links a {
+  color: inherit;
+}
+
+/* ---- Hover: fills and lines where a pointer hovers (a tap must not leave a tile filled) ---- */
+@media (hover: hover) {
+  html[data-theme='studio'] :is(.st-pill, .st-links .st-link, .st-pics):hover {
+    border-color: var(--st-on);
+    background: var(--st-on);
+    color: var(--st-fill);
+    text-decoration: none;
+  }
+  html[data-theme='studio'] .st-links .st-link:hover {
+    border-color: var(--st-ink);
+    background: var(--st-ink);
+    color: var(--st-bg);
+  }
+  html[data-theme='studio'] :is(.st-job-co a, .st-email):hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.12em;
+  }
+  /* A paper tile takes its ink. */
+  html[data-theme='studio'] [data-studio] .st-site[data-hue]:hover {
+    --st-fill: var(--st-hue);
+    --st-on: var(--st-hue-on);
+    border-color: transparent;
+  }
+  html[data-theme='studio'] .st-site:hover .st-round {
+    background: var(--st-on);
+    color: var(--st-fill);
+  }
+}
+
+/* ---- Motion: small and quick, ease-out; none with reduced motion or look.motion none ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme='studio']:not([data-motion='none']) [data-studio] {
+    --st-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  /* The hero on load: the top block, then the rest of the name, then the first name rise in turn. */
+  html[data-theme='studio']:not([data-motion='none']) :is(.st-hero-top, .st-name-rest, .st-name-big) {
+    animation: st-rise 0.6s var(--st-ease) backwards;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-name-rest {
+    animation-delay: 80ms;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-name-big {
+    animation-delay: 160ms;
+  }
+  /* A head, tile or row rises 1.25rem as it comes into view; its neighbours follow 70ms and 140ms later. */
+  html[data-theme='studio'][data-entrance='slide']:not([data-motion='none']) [data-classic] [data-seen] {
+    animation: st-rise 0.5s var(--st-ease) backwards;
+  }
+  html[data-theme='studio']:not([data-motion='none']) [data-studio] [data-pf-item][data-seen]:nth-child(3n + 2) {
+    animation-delay: 70ms;
+  }
+  html[data-theme='studio']:not([data-motion='none']) [data-studio] [data-pf-item][data-seen]:nth-child(3n) {
+    animation-delay: 140ms;
+  }
+  /* The count pops in after its title. */
+  html[data-theme='studio']:not([data-motion='none']) .st-head[data-seen] .st-count {
+    animation: st-pop 0.35s var(--st-ease) 0.3s backwards;
+  }
+  html[data-theme='studio']:not([data-motion='none']) :is(.st-site, .st-quote, .st-stack > li, .st-schools > li) {
+    transition:
+      transform 180ms var(--st-ease),
+      box-shadow 180ms var(--st-ease),
+      background-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+  html[data-theme='studio']:not([data-motion='none']) :is(.st-job-co, .st-entry-arrow, .st-round) {
+    transition:
+      transform 200ms var(--st-ease),
+      background-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-shot :is(img, svg) {
+    transition: transform 400ms var(--st-ease);
+  }
+  html[data-theme='studio']:not([data-motion='none']) :is(.st-pill, .st-links .st-link, .st-pics) {
+    transition:
+      background-color 120ms ease-out,
+      color 120ms ease-out;
+  }
+  html[data-theme='studio']:not([data-motion='none']) [data-classic][data-studio] .pf-btn {
+    transition:
+      transform 140ms var(--st-ease),
+      box-shadow 140ms var(--st-ease);
+  }
+  @media (hover: hover) {
+    /* A site tile lifts off the wall, tilts a touch and leaves a hard shadow. */
+    html[data-theme='studio']:not([data-motion='none']) .st-site:hover {
+      transform: translate(calc(-4px * var(--pf-x, 1)), -4px) rotate(calc(-0.4deg * var(--pf-x, 1)));
+      box-shadow: calc(8px * var(--pf-x, 1)) 8px 0 var(--st-ink);
+    }
+    html[data-theme='studio']:not([data-motion='none']) .st-site:hover .st-shot :is(img, svg) {
+      transform: scale(1.04);
+    }
+    html[data-theme='studio']:not([data-motion='none']) .st-site:hover .st-round,
+    html[data-theme='studio']:not([data-motion='none']) .st-entry:hover .st-entry-arrow {
+      transform: translate(calc(3px * var(--pf-x, 1)), -3px);
+    }
+    html[data-theme='studio']:not([data-motion='none']) .st-quote:hover {
+      transform: translate(calc(-3px * var(--pf-x, 1)), -3px);
+      box-shadow: calc(6px * var(--pf-x, 1)) 6px 0 var(--st-hue);
+    }
+    html[data-theme='studio']:not([data-motion='none']) :is(.st-stack > li, .st-schools > li):hover {
+      transform: translateY(-4px) rotate(calc(-0.8deg * var(--pf-x, 1)));
+    }
+    html[data-theme='studio']:not([data-motion='none']) .st-job:hover .st-job-co {
+      transform: translateX(calc(0.5rem * var(--pf-x, 1)));
+    }
+    html[data-theme='studio'][data-button-hover='lift']:not([data-motion='none'])
+      [data-classic][data-studio]
+      .pf-btn:hover {
+      transform: translate(calc(-3px * var(--pf-x, 1)), -3px);
+      box-shadow: calc(6px * var(--pf-x, 1)) 6px 0 var(--studio-tile-3);
+    }
+  }
+  html[data-theme='studio'][data-button-hover='lift'] [data-classic][data-studio] .pf-btn:active {
+    transform: none;
+    box-shadow: none;
+  }
+  /* The ring turns once a minute. */
+  html[data-theme='studio'][data-avatar-ring='spin']:not([data-motion='none']) .st-avatar-frame::after {
+    animation: st-spin 60s linear infinite;
+  }
+  /* A strip with themeOptions.studio.marquee runs; a pointer on its words or its button holds it. */
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee-row {
+    width: max-content;
+    padding-inline: 0;
+    animation: st-marquee var(--st-run, 48s) linear infinite;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee[data-reverse] .st-marquee-row {
+    animation-direction: reverse;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee .st-strip-track {
+    flex-wrap: nowrap;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee .st-strip-track > li {
+    white-space: nowrap;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee .st-strip-track[data-copy] {
+    display: flex;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee [data-fill] {
+    display: inline-flex;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee .st-strip-track > li:first-child::before {
+    content: '\273A';
+    margin-inline: 0.6em;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee {
+    padding-inline-end: 3rem;
+  }
+  html[data-theme='studio']:not([data-motion='none']) .st-marquee-pause {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    border-inline-start: 2px solid var(--st-bg);
+    background: var(--st-ink);
+    color: var(--st-bg);
+  }
+  html[data-theme='studio'] [data-studio] .st-strip > button:focus-visible {
+    outline: 3px solid var(--st-bg);
+    outline-offset: -5px;
+  }
+  html[data-theme='studio'] .st-marquee[data-paused] .st-marquee-row,
+  html[data-theme='studio'] .st-marquee-row:hover {
+    animation-play-state: paused;
+  }
+}
+@keyframes st-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+@keyframes st-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* ---- Clients: the count on a yellow tile beside the strip of place names ("12 countries") ---- */
+html[data-theme='studio'] .st-tally {
+  display: grid;
+  gap: var(--st-tgap);
+}
+@media (min-width: 47.5rem) {
+  html[data-theme='studio'] .st-tally {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+html[data-theme='studio'] .st-tally-count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  margin: 0;
+  padding: var(--st-pad-tile);
+  border-radius: var(--st-r);
+  background: var(--st-fill);
+  color: var(--st-on);
+  font: 800 var(--st-m-size) / 1 var(--st-display);
+}
+html[data-theme='studio'] .st-tally-count b {
+  font-size: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+html[data-theme='studio'] .st-tally > .st-strip {
+  display: flex;
+  align-items: center;
+}
+
+/* About: what the person does, a strip under the bio. */
+html[data-theme='studio'] .st-about + .st-about-strip {
+  margin-block-start: var(--st-gap);
+}

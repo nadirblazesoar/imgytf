@@ -1,0 +1,47 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* Builder-only outlines on top of the real page. Tokens only. */
+.pf-section {
+  position: relative;
+  cursor: pointer;
+}
+.pf-section:hover,
+.pf-section[data-pf-selected] {
+  outline: 2px dashed var(--focus);
+  outline-offset: var(--space-2);
+}
+.pf-section[data-pf-selected] {
+  outline-style: solid;
+}
+.pf-section:hover::after,
+.pf-section[data-pf-selected]::after {
+  content: attr(data-kind);
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-2));
+  inset-inline-start: calc(-1 * var(--space-2));
+  z-index: 1;
+  padding: 0 var(--space-2);
+  font: 600 var(--step--1) / 1.6 var(--font-mono);
+  background: var(--focus);
+  color: var(--bg);
+  pointer-events: none;
+}
+
+/* The parts a design edit just changed. builder/components/preview.tsx removes the mark after the same 1.6s. */
+[data-pf-changed] {
+  outline: 2px solid var(--focus);
+  outline-offset: var(--space-1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-pf-changed] {
+    animation: pf-changed 1.6s var(--ease-out) both;
+  }
+}
+@keyframes pf-changed {
+  0%,
+  60% {
+    outline-color: var(--focus);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}

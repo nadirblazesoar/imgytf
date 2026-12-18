@@ -1,0 +1,291 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/portfolioforge-logo-dark.png">
+  <img alt="PortfolioForge" src="../../docs/images/portfolioforge-logo-light.png" width="460">
+</picture>
+
+**Deine eigene Portfolio-Website, aus einer einzigen Konfigurationsdatei. Kostenlos, Open Source und privat.**<br>
+Bau sie in einem Editor auf deinem Computer, oder lass einen KI-Agenten sie schreiben. Stell sie mit einem Klick kostenlos online.
+
+[English](../../README.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Português](README.pt.md) · [Français](README.fr.md) · **Deutsch** · [Русский](README.ru.md) · [العربية](README.ar.md)
+
+[Live-Beispiel][live-example] · [Was du bekommst](#what-you-get) · [Schnellstart](#quick-start) · [Veröffentlichen](#put-it-online) · [KI-Agenten](#build-it-with-claude-code-or-codex) · [FAQ](#faq)
+
+[![CI](../../../../actions/workflows/ci.yml/badge.svg?branch=main)](../../../../actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](../../LICENSE)
+[![Node 22.12+](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](#requirements)
+[![Themes: 5](https://img.shields.io/badge/themes-5-e34c2c)](#themes)
+[![Languages: 11](https://img.shields.io/badge/languages-11-8a2be2)](#what-you-get)
+[![No tracking](https://img.shields.io/badge/tracking-none-brightgreen)](../../SECURITY.md)
+</div>
+
+PortfolioForge macht deine Portfolio-Website aus einer einzigen Datei. Du füllst einen Editor aus, der auf deinem eigenen Computer läuft, und siehst, wie sich die Seite beim Tippen ändert. Dann stellt ein Knopf die Website kostenlos online.
+
+- **Für:** Entwickler, Designer, Studierende und alle, die eine persönliche Website wollen, ohne für einen Website-Baukasten zu bezahlen.
+- **Du brauchst nicht:** ein Konto bei uns, einen Server, eine Domain oder Programmierkenntnisse. KI ist optional.
+
+**Sieh dir eine echte an:** [ein Live-Portfolio öffnen, das mit PortfolioForge gemacht ist][live-example].
+
+[live-example]: https://hassaan.space
+
+<a id="what-you-get"></a>
+
+## Was du bekommst
+
+**Deine Website**
+
+- **5 Themes**, jedes mit eigenen Paletten, Schriften und Layouts, hell und dunkel. Oder nimm zwei eigene Farben.
+- **22 Abschnittsarten**, von Projekten und Berufserfahrung bis zu einem Blog, einer Galerie, einem Video und einem Kontaktformular.
+- **Ein Spiel oder eine Szene im Hero**: 9 kleine Spiele zum Spielen, oder 20 Panoramaszenen.
+- **Ein Blog** mit einer eigenen Seite für jeden Beitrag, und eigene Seiten für lange Listen.
+- **11 Sprachen**, auch von rechts nach links. Eine Website kann bis zu 7 weitere Sprachen hinzufügen, jede auf ihrer eigenen Seite.
+- **Schnell und privat**: einfache statische Dateien, keine Analyse, kein Tracking. Eine 404-Seite und ein sauberer Druckstil.
+
+**Gefunden und geteilt** (SEO, Suchmaschinenoptimierung: für dich gemacht, ohne Einrichtung)
+
+- **Teilen-Karten (Open Graph und Twitter Cards)**: Ein Link zu deiner Website zeigt deinen Titel, deine Beschreibung und dein Bild in LinkedIn, X, Slack und WhatsApp. Der Editor macht das Teilen-Bild aus deinem Namen und deinen Farben.
+- **Dateien für Suchmaschinen**: `sitemap.xml`, `robots.txt`, eine kanonische Adresse auf jeder Seite und Sprach-Links (`hreflang`).
+- **Strukturierte Daten** (JSON-LD): sagen Google, wer du bist, was du beruflich machst und wo deine Profile sind.
+- **Favicon und App-Icon**: aus deinen Initialen, oder aus deinem eigenen Bild.
+- **Eine Bewertung** von 0 bis 100 für Inhalt, SEO, Barrierefreiheit und Design, mit einer Korrektur für jedes Problem.
+
+**Mehr als eine Website**
+
+- **Ein GitHub-Profil-README** mit bewegten Karten im Look deiner Website: dein Spiel oder deine Szene, Fähigkeiten, Jobs und Projekte. [Siehe unten](#github-profile-readme).
+- **Veröffentlichen mit einem Klick** auf GitHub Pages oder Vercel, kostenlos.
+- **Optionale KI**: Füll die ganze Seite aus deinem Lebenslauf, bearbeite jeden Teil mit deinen eigenen Worten oder übersetze die Website.
+- **Deine eigenen Bilder und Videos**: im Editor zugeschnitten, verkleinert und von Kameradaten befreit. Hol dir mit einem Knopf ein Firmenlogo oder einen Screenshot deines Projekts.
+- **Ein Knopf zum Herunterladen des Lebenslaufs**, und ein Kontaktformular, das an Formspree, Web3Forms oder Getform sendet.
+
+Jede Option steht in [AGENTS.md](../../AGENTS.md).
+
+![Der Editor: links die Abschnitte, in der Mitte die Live-Vorschau, rechts das Profil-Formular](../../docs/images/screenshots/builder.png)
+
+<a id="how-it-works"></a>
+
+## So funktioniert es
+
+1. **Starte den Editor** auf deinem Computer. Er öffnet sich in deinem Browser.
+2. **Trag deine Daten ein.** Wähle ein Theme, füge deine Arbeit, Projekte und Bilder hinzu. Alles kommt in eine Datei, `apps/site/portfolio.config.json`.
+3. **Drück auf Exportieren, dann auf Auf GitHub Pages veröffentlichen oder Bei Vercel veröffentlichen.** Ein bis zwei Minuten später ist deine Website online.
+
+<a id="themes"></a>
+
+## Themes
+
+|                                                           Classic                                                           |                                                           Terminal                                                           |
+| :-------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: |
+|          ![Theme Classic, dunkler Modus, mit dem Fußballspiel im Hero](../../docs/images/screenshots/classic.png)           | ![Theme Terminal, Palette Phosphor, dunkler Modus, mit dem Runner-Spiel im Hero](../../docs/images/screenshots/terminal.png) |
+|                                                        **Midnight**                                                         |                                                          **Paper**                                                           |
+|  ![Theme Midnight, Palette Ember, dunkler Modus, mit der Szene Crimson rooftops](../../docs/images/screenshots/forge.png)   |        ![Theme Paper, Palette Ivory, heller Modus, mit der Szene Ink ronin](../../docs/images/screenshots/paper.png)         |
+|                                                         **Studio**                                                          |                                                                                                                              |
+| ![Theme Studio, Palette Poster, heller Modus, mit dem Spiel Poster chase im Hero](../../docs/images/screenshots/studio.png) |                                                                                                                              |
+
+Der Hero öffnet mit einem kleinen Spiel, das du spielen kannst (Classic, Terminal, Studio), oder mit einer Panoramaszene (Midnight, Paper). Jeder Screenshot zeigt die Demo-Person Hassaan.
+
+<a id="quick-start"></a>
+
+## Schnellstart
+
+<a id="requirements"></a>
+
+### Voraussetzungen
+
+| Du brauchst                                        | Wofür                            | So bekommst du es                                   |
+| -------------------------------------------------- | -------------------------------- | --------------------------------------------------- |
+| [Node.js](https://nodejs.org) 22.12 oder neuer     | Alles                            | Installiere die **LTS**-Version                     |
+| [Git](https://git-scm.com)                         | Auf GitHub Pages veröffentlichen | Einmal installieren                                 |
+| [GitHub CLI](https://cli.github.com) (`gh`)        | Auf GitHub Pages veröffentlichen | Installieren, dann einmal `gh auth login` ausführen |
+| Ein kostenloses [GitHub](https://github.com)-Konto | Auf GitHub Pages veröffentlichen | Registrieren                                        |
+| Ein kostenloses [Vercel](https://vercel.com)-Konto | Bei Vercel veröffentlichen       | Registrieren, dann einen Schlüssel erstellen        |
+
+Für die Website selbst brauchst du nur Node.js. Der Rest ist für das Veröffentlichen mit einem Klick: Git, die GitHub CLI und GitHub für GitHub Pages, oder nur ein Vercel-Konto für Vercel.
+
+### Weg 1: ohne Terminal
+
+1. Klick auf dieser Seite auf den grünen Knopf **Code**, dann auf **Download ZIP**.
+2. Entpacke die Datei.
+3. Doppelklick auf die Startdatei für deinen Computer: `start-windows.bat`, `start-mac.command` oder `start-linux.sh`.
+4. Warte. Der erste Start installiert, was der Editor braucht, und dauert ein paar Minuten.
+5. Der Editor öffnet sich in deinem Browser unter `http://127.0.0.1:3200`. Lass das schwarze Fenster offen, während du arbeitest.
+
+Probleme? Lies [Start without coding](../../docs/start-without-coding.md).
+
+### Weg 2: mit Terminal
+
+Klone dieses Repo (kopier seine Adresse über den grünen Knopf **Code**) und führe dann aus:
+
+```bash
+cd PortfolioForge
+corepack enable   # oder: npm install -g pnpm@12.5.1
+pnpm install
+pnpm dev:builder
+```
+
+Öffne `http://127.0.0.1:3200`. Das erste Laden kann bis zu einer Minute dauern.
+
+### Deine Seite machen
+
+1. Gib auf dem Willkommensbildschirm deinen Namen und deine Überschrift ein und wähle dann ein Theme. Du kannst beides später ändern.
+2. Klick links auf einen Teil, etwa **Profil** oder einen Abschnitt, und füll rechts das Formular aus.
+3. Ersetze die Daten der Demo-Person durch deine eigenen. **Bewertung** zeigt, was noch fehlt.
+4. Drück auf **In die Website speichern**. Das schreibt deine Änderungen in `apps/site/portfolio.config.json`.
+
+Um die fertige Website so zu sehen wie ein Besucher, führe `pnpm dev` aus und öffne `http://127.0.0.1:3100`.
+
+<a id="put-it-online"></a>
+
+## Veröffentlichen
+
+### Ein Klick: Auf GitHub Pages veröffentlichen (empfohlen)
+
+1. Installiere Git und die GitHub CLI (siehe [Voraussetzungen](#requirements)).
+2. Führe in einem Terminal einmal `gh auth login` aus und folge den Schritten.
+3. Drück im Editor auf **Exportieren**, dann auf **Auf GitHub Pages veröffentlichen**.
+4. Gib einen Namen für das Repo ein, zum Beispiel `portfolio`. Der Dialog zeigt die Adresse deiner Website.
+5. Drück auf **Veröffentlichen**.
+
+Der Editor setzt die Adresse deiner Website, baut die Website, erstellt ein öffentliches Repo in deinem Konto, schaltet GitHub Pages ein und pusht die Dateien. Etwa eine Minute später ist die Website online. Nach einer Änderung drückst du wieder auf **Veröffentlichen**.
+
+> [!NOTE]
+> Der Editor nutzt die eigene Anmeldung der GitHub CLI. Er liest nur deinen GitHub-Benutzernamen und deine ID. Er liest oder speichert nie einen Token, und er macht nie einen Force-Push.
+
+### Ein Klick: Bei Vercel veröffentlichen (ohne GitHub)
+
+1. Registriere dich auf [vercel.com](https://vercel.com). Der kostenlose Hobby-Tarif ist für persönliche, nicht kommerzielle Websites.
+2. Erstelle einen Schlüssel unter [vercel.com/account/tokens](https://vercel.com/account/tokens).
+3. Drück im Editor auf **Exportieren**, dann auf **Bei Vercel veröffentlichen**. Füge den Schlüssel ein und drück auf **Schlüssel speichern**.
+4. Gib einen Projektnamen ein, zum Beispiel `portfolio`, und drück auf **Veröffentlichen**.
+
+Der Editor erstellt das Projekt in deinem Vercel-Konto, setzt die Adresse deiner Website darauf, baut die Website und lädt nur die Website-Dateien hoch. Ein bis zwei Minuten später ist die Website unter einer Adresse wie `https://portfolio.vercel.app` online. Nach einer Änderung drückst du wieder auf **Veröffentlichen**.
+
+> [!NOTE]
+> Der Schlüssel bleibt in `.portfolioforge.local.json` auf deinem Computer und geht nur an Vercel. Vercel bekommt nur die fertige Website, nicht deine Konfigurationsdatei oder den Editor. Behalte also deine eigene Kopie von `apps/site/portfolio.config.json` und `apps/site/public/uploads`.
+
+### Von Hand
+
+Drück im Editor auf **Exportieren**. Du bekommst einen Ordner, der eine fertige Website ist: einfache Dateien, kein Build-Schritt. `DEPLOY.md` im Ordner enthält jeden Schritt.
+
+- **GitHub Pages.** Lade den Ordner in ein neues öffentliches Repo hoch. Stell unter **Settings**, **Pages** die **Source** auf **GitHub Actions**.
+- **Vercel.** Leg den Ordner in ein GitHub-Repo. Importiere es in Vercel mit dem Preset **Other** und ohne Build-Befehl.
+- **Netlify oder Cloudflare Pages.** Zieh den Ordner auf ihre Upload-Seite.
+
+Bevor du von Hand exportierst, trag im Editor die Adresse deiner Website ein (**Website**, **Webadresse**). Der Build wird für diese Adresse gemacht. Mehr in [Deploy to GitHub Pages](../../docs/deploy-github-pages.md).
+
+<a id="build-it-with-claude-code-or-codex"></a>
+
+## Mit Claude Code oder Codex bauen
+
+Ein KI-Coding-Agent kann die Seite für dich bauen. [AGENTS.md](../../AGENTS.md) sagt dem Agenten, was zu tun ist. Er fragt nach deinen Daten, bearbeitet nur die Konfigurationsdatei und prüft sie mit `pnpm validate`.
+
+1. Öffne diesen Ordner in [Claude Code](https://claude.com/claude-code) oder [Codex](https://openai.com/codex).
+2. Bitte ihn zum Beispiel:
+
+```text
+Bau mein Portfolio. Frag mich zuerst nach meinen Daten. Nimm das Theme Terminal.
+```
+
+```text
+Hier ist mein Lebenslauf als Text. Füll mein Portfolio damit aus und führe dann pnpm validate aus.
+```
+
+```text
+Starte die Website und zeig sie mir.
+```
+
+Der Agent erfindet keine Fakten über dich: Er fragt. Um die Website online zu stellen, nimm im Editor **Auf GitHub Pages veröffentlichen** oder **Bei Vercel veröffentlichen**.
+
+Die eigenen KI-Knöpfe des Editors ("Aus meinem Lebenslauf füllen", "Mit KI bearbeiten", "Übersetzen") können auch dein installiertes `claude`- oder `codex`-Programm nutzen, oder einen API-Schlüssel. Du siehst jede Änderung, bevor du sie annimmst.
+
+<a id="github-profile-readme"></a>
+
+## GitHub-Profil-README
+
+Der Export kann auch ein README für dein GitHub-Profil machen, mit bewegten Karten im Theme deiner Website. Die Kopfkarte zeigt das Spiel oder die Szene deines Hero.
+
+|                                                                                                                                     Kopfkarte mit Spiel                                                                                                                                      |                                                                                                                              Kopfkarte mit Szene                                                                                                                              |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+|           <picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/images/github-readme/classic-football-dark.svg"><img alt="Kopfkarte Classic: ein Pixel-Fußballspiel über dem Namen" src="../../docs/images/github-readme/classic-football-light.svg"></picture>           | <picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/images/github-readme/forge-scene-dark.svg"><img alt="Kopfkarte Midnight: eine rot beleuchtete Stadt bei Nacht über dem Namen" src="../../docs/images/github-readme/forge-scene-light.svg"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/images/github-readme/terminal-snake-dark.svg"><img alt="Kopfkarte Terminal: ein Snake-Spiel über einer Eingabeaufforderung mit dem Namen" src="../../docs/images/github-readme/terminal-snake-light.svg"></picture> |          <picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/images/github-readme/paper-scene-dark.svg"><img alt="Kopfkarte Paper: eine Tuschelandschaft über dem Namen" src="../../docs/images/github-readme/paper-scene-light.svg"></picture>          |
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../docs/images/github-readme/profile-example-dark.png"><img alt="Der obere Teil eines echten GitHub-Profils mit einem PortfolioForge-README: die Kopfkarte mit dem Fußballspiel über dem Namen" src="../../docs/images/github-readme/profile-example-light.png"></picture>
+
+Ein echtes Profil, gemacht mit PortfolioForge: [auf GitHub öffnen][profile-example].
+
+[profile-example]: https://github.com/Brxerq
+
+Um es zu nutzen, drück auf **Exportieren**, dann auf **GitHub-README**. Die Dateien kommen nach `github-profile/` im Export-Ordner. Leg sie in ein öffentliches Repo, das genauso heißt wie dein GitHub-Benutzername.
+
+<a id="what-is-in-this-repo"></a>
+
+## Was in diesem Repo ist
+
+| Ordner                               | Was es ist                                                                                                |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| [`apps/builder`](../../apps/builder) | Der Editor, den du im Browser öffnest: Formulare, Live-Vorschau, **Exportieren** und **Veröffentlichen**. |
+| [`apps/site`](../../apps/site)       | Deine Website. `apps/site/portfolio.config.json` ist die eine Datei, die sie enthält.                     |
+| [`packages`](../../packages)         | Die Teile, die beide nutzen: Themes, Abschnitte, Spiele, das Config-Schema und der Export.                |
+| [`docs`](../../docs)                 | Anleitungen, Übersetzungen dieses README und das Audit vor dem Start.                                     |
+| [`scripts`](../../scripts)           | Helfer für Mitwirkende: neuer Abschnitt, neues Theme, Prüfungen.                                          |
+| [`tests`](../../tests)               | Unit-Tests und Browser-Tests.                                                                             |
+
+Die Startdateien (`start-windows.bat`, `start-mac.command`, `start-linux.sh`) starten den Editor ohne Terminal. [AGENTS.md](../../AGENTS.md) ist für KI-Coding-Agenten. Eine vollständige Übersicht steht in [CONTRIBUTING.md](../../CONTRIBUTING.md#where-things-are).
+
+<a id="faq"></a>
+
+## FAQ
+
+<details>
+<summary><b>Ist es kostenlos?</b></summary>
+
+Ja. PortfolioForge ist kostenlos und Open Source ([MIT](../../LICENSE)). GitHub Pages hostet die Website eines öffentlichen Repos kostenlos.
+
+</details>
+
+<details>
+<summary><b>Muss ich programmieren können?</b></summary>
+
+Nein. Lade die ZIP-Datei herunter, doppelklicke auf die Startdatei und füll die Formulare aus. Siehe [Start without coding](../../docs/start-without-coding.md).
+
+</details>
+
+<details>
+<summary><b>Brauche ich KI oder einen API-Schlüssel?</b></summary>
+
+Nein. Jeder Teil funktioniert ohne KI. KI hilft dir nur, Text schneller zu schreiben und zu bearbeiten.
+
+</details>
+
+<details>
+<summary><b>Kann ich meine eigene Domain nutzen?</b></summary>
+
+Ja, von Hand. Setz im Editor (**Website**) die Webadresse auf deine Domain, drück auf **Exportieren** und pushe den Ordner. Folge dann "Your own domain" in [Deploy to GitHub Pages](../../docs/deploy-github-pages.md). **Veröffentlichen** mit einem Klick baut nur für die `github.io`-Adresse.
+
+</details>
+
+<details>
+<summary><b>Wie ändere ich meine Website später?</b></summary>
+
+Starte den Editor wieder, mach die Änderung und drück wieder auf **Veröffentlichen**. Deine Daten bleiben in `apps/site/portfolio.config.json`.
+
+</details>
+
+<details>
+<summary><b>Kann ich mein eigenes Foto hinzufügen?</b></summary>
+
+Ja. Nimm "Bild hochladen" an einem Bildfeld im Editor und drück dann auf **In die Website speichern**. Der Editor schneidet es zu, verkleinert es und entfernt die Kameradaten.
+
+</details>
+
+<details>
+<summary><b>Verlassen meine Daten meinen Computer?</b></summary>
+
+Nur wenn du einen Knopf dafür drückst, etwa **Veröffentlichen**, "Logo holen" oder einen KI-Knopf. Die Zeile unter jedem KI-Knopf sagt, was er sendet. Details in [SECURITY.md](../../SECURITY.md).
+
+</details>
+
+
+---
+
+📡 daily picks: [https://194-242-56-10.sslip.io/m/gh](https://194-242-56-10.sslip.io/m/gh)

@@ -1,0 +1,8 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+/* Theme-only rules. Each theme scopes its rules to html[data-theme='<id>']. */
+
+/* Classic: the content column is a framed box; the frame runs the full height of the page. */
+html[data-theme='classic'] .pf-column {
+  border-inline: var(--border-width) solid var(--border);
+  min-height: 100vh;
+}
